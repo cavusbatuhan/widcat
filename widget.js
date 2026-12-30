@@ -100,7 +100,7 @@ const nowIn = (ms, lively) => {
     else if (week === 5 && h === 17) says = "Cuma trafiği. Ama cuma!";
     else if ((week === 6 || !week) && h === 7) says = "Hafta sonu yok. Mama var.";
   }
-  return { i, part, says, pose: list === part.up ? "awake" : part.pose, weekend: week === 6 || !week, does: list === part.up ? "tek gözü açık" : part.does, night: h < 6 || h >= 21 };
+  return { i, part, says, pose: list === part.up ? "awake" : part.pose, weekend: week === 6 || !week, weekendNext: week === 5 || week === 6, does: list === part.up ? "tek gözü açık" : part.does, night: h < 6 || h >= 21 };
 };
 const both = (light, dark) => ({ light, dark });
 // Zemin: açık mod, koyu mod ve gece ayrı.
@@ -125,7 +125,7 @@ const cat = (now, width, coat, c) => {
   return ZStack(box, fill(p.white, CARS.white), fill(p.black, CARS.black), fill(p.prop, c.prop), fill(p.silver, CARS.silver), fill(p.accent, "#E2574C"), fill(p.mark, "#565D68"), fill(p.blue, "#7CC4E8"), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), line(p.marks, c.dark, 2.4), fill(p.band, "#E2574C"), fill(p.pink, c.pink), fill(p.nose, c.nose), line(p.line, c.edge, 2), fill(p.collar, "#EE6A4A"), fill(p.buckle, "#F7B32B"), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"));
 };
 const time = h => String(h).padStart(2, "0") + ".00";
-const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : (now.weekend && p.off || p).does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
+const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : ((now.i + k < DAY.length ? now.weekend : now.weekendNext) && p.off || p).does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
 widget = {
   layout: 2,
   initialState: {},

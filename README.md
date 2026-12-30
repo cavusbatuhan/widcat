@@ -44,7 +44,7 @@ Widget'a basılı tutup **Araç Takımını Düzenle**'ye dokun:
 
 - **Seçenek (rengi):** Turuncu (uzun tüylü, kehribar gözlü) ya da Siyah (ince tüylü, sarı-yeşil gözlü, tasmalı).
 - **Metin (adı):** orta ve daha büyük boylarda görünür.
-- **Etkin (30 dakikada bir yeni poz):** kapalıyken kedi yukarıdaki plana uyar, yalnızca lafı yarım saatte bir değişir. Açıkken buçuklarda araya başka bir poz da girer.
+- **Etkin (30 dakikada bir yeni poz):** kapalıyken kedi yukarıdaki plana uyar, yalnızca lafı yarım saatte bir değişir (gece bir de tek gözünü açar). Açıkken buçuklarda araya başka bir poz da girer.
 
 Kilit ekranında iOS bütün widget'ları saatin rengine boyar. Orada turuncu kedi açık, siyah kedi koyu tonda durur.
 

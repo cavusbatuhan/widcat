@@ -12,10 +12,10 @@ const SHUT = "M-.64 .12Q-.48 .28,-.32 .12", eyes = r => dot(-0.48, 0.13, r, r * 
 const FACES = { open: ["", eyes(0.11), glint], wide: ["", eyes(0.16), glint], shut: [SHUT + "M.64 .12Q.48 .28,.32 .12", "", ""], happy: ["M-.64 .2Q-.48 .02,-.32 .2M.64 .2Q.48 .02,.32 .2", "", ""], one: [SHUT, dot(0.48, 0.13, 0.11, 0.13), dot(0.52, 0.07, 0.04)] };
 const INNER = "M-.82 -.8L-.78 -.46L-.52 -.64ZM.82 -.8L.78 -.46L.52 -.64Z", BLUSH = dot(-0.7, 0.36, 0.13, 0.08) + dot(0.7, 0.36, 0.13, 0.08);
 const pose = (x, y, r, look, { body = "", rest = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "" }) => {
-  const on = t => put(t, x, y, r), [lines, dots, light] = FACES[look] ?? ["", "", ""], face = look ? on(lines + MOUTH) : "", hair = look ? on(WHISKERS) : "", nose = look ? on(dots + dot(0, 0.33, 0.08, 0.05)) : "", d = t => t && toPath(t);
+  const on = t => put(t, x, y, r), [lines, dots, light] = FACES[look] ?? ["", "", ""], face = look ? on(lines + MOUTH) : "", hair = look ? on(WHISKERS) : "", nose = look ? on(dot(0, 0.33, 0.09, 0.06)) : "", d = t => t && toPath(t);
   return {
-    front, prop: d(prop), tail: d(tail), tip: d(tip), fur: d(body + on(FLUFFY)), cream: d(cream + (look ? on(dot(0, 0.44, 0.33, 0.24)) : "")), marks: d(stripes + on(STRIPES)), pink: look && d(on(INNER + BLUSH)),
-    line: d(body + on(FLUFFY) + rest + hair), face: d(face), dots: d(nose), light: d(light && on(light)),
+    front, prop: d(prop), tail: d(tail), tip: d(tip), fur: d(body + on(FLUFFY)), cream: d(cream + (look ? on(dot(0, 0.44, 0.33, 0.24)) : "")), marks: d(stripes + on(STRIPES)), pink: look && d(on(INNER + BLUSH) + nose),
+    line: d(body + on(FLUFFY) + rest + hair), face: d(face), dots: d(dots && on(dots)), lockDots: d(look && on(dots) + nose), light: d(light && on(light)),
     lock: d(body + on(PLAIN) + rest + tail + hair + face),
   };
 };
@@ -64,25 +64,35 @@ const nowIn = ms => {
   return { i, part, says, pose: POSES[list === part.up ? "awake" : part.pose], does: list === part.up ? "tek gözü açık" : part.does, night: h < 5 || h >= 21 };
 };
 const both = (light, dark) => ({ light, dark });
-// Açık mod, koyu mod ve gecenin renkleri ayrı. Koyuda dış çizgi krem, yüz koyu kahve kalır.
-const SUN = { ground: both("#CFE8DF", "#12302A"), ink: both("#2E1C10", "#FFFFFF"), soft: both("#2E1C10CC", "#FFFFFFB3"), edge: both("#3B2212", "#FFE6CC"), face: both("#2E1C10", "#241206"), fur: both("#F6A55C", "#D98139"), dark: both("#D0752B", "#A9561A"), cream: both("#FFF0DC", "#FFDDB8"), pink: both("#F48F8A", "#E8736B"), prop: both("#FFF6E3", "#2A584E") };
-const MOON = { ground: "#1B2140", ink: "#FFFFFF", soft: "#FFFFFFB3", edge: "#FFE6CC", face: "#241206", fur: "#D98139", dark: "#A9561A", cream: "#FFDDB8", pink: "#E8736B", prop: "#33407A" };
-const cat = (now, width, c, o = {}) => {
+// Zemin: açık mod, koyu mod ve gece ayrı.
+const SUN = { ground: both("#CFE8DF", "#12302A"), ink: both("#2E1C10", "#FFFFFF"), soft: both("#2E1C10CC", "#FFFFFFB3"), prop: both("#FFF6E3", "#2A584E") };
+const MOON = { ground: "#1B2140", ink: "#FFFFFF", soft: "#FFFFFFB3", prop: "#33407A" };
+// Kedi renkleri: her renk [açık mod, koyu mod ve gece]. "lock": kilit ekranında gövdenin doluluğu (orada renk yok, yalnız parlaklık var).
+const COATS = {
+  Turuncu: { edge: ["#3B2212", "#FFE6CC"], face: ["#2E1C10", "#241206"], eye: ["#2E1C10", "#241206"], fur: ["#F6A55C", "#D98139"], dark: ["#D0752B", "#A9561A"], cream: ["#FFF0DC", "#FFDDB8"], pink: ["#F48F8A", "#E8736B"], lock: "40" },
+  Siyah: { edge: ["#15151B", "#D9D9EA"], face: ["#F1F1F8", "#F1F1F8"], eye: ["#FFC93C", "#FFC93C"], fur: ["#3F3F4B", "#363642"], dark: ["#5B5B6B", "#555566"], cream: ["#565664", "#4D4D5C"], pink: ["#E58F93", "#D9838A"], lock: "0D" },
+  Gri: { edge: ["#2B2F36", "#EEF1F5"], face: ["#23262C", "#15181D"], eye: ["#23262C", "#15181D"], fur: ["#A9B0BA", "#8D96A3"], dark: ["#7C8592", "#5F6875"], cream: ["#F4F5F7", "#E3E7EC"], pink: ["#F0A0A0", "#E08A8A"], lock: "33" },
+  Beyaz: { edge: ["#5A4E44", "#A89C8E"], face: ["#3A302A", "#2A211C"], eye: ["#3A302A", "#2A211C"], fur: ["#FFFFFF", "#F2EFEA"], dark: ["#DDD6CC", "#CFC8BE"], cream: ["#FFF6EA", "#FFFFFF"], pink: ["#F7A8A8", "#EE9C9C"], lock: "59" },
+  Kahverengi: { edge: ["#33200F", "#FFE9D2"], face: ["#26150A", "#1C0F06"], eye: ["#26150A", "#1C0F06"], fur: ["#A9754F", "#95633F"], dark: ["#7D5235", "#6E4629"], cream: ["#F3DFC9", "#E8CDB0"], pink: ["#EE9A92", "#DE857C"], lock: "26" },
+};
+const coatOf = ctx => COATS[settingsOf(ctx).option] ?? COATS.Turuncu;
+const colorsOf = (coat, night) => ({ ...(night ? MOON : SUN), ...Object.fromEntries(Object.entries(coat).filter(([k]) => k !== "lock").map(([k, [light, dark]]) => [k, night ? dark : both(light, dark)])) });
+const cat = (now, width, c, lock = "", o = {}) => {
   const p = now.pose, height = width * 0.8, u = width / 100, fill = (d, color) => d && Path({ d, fill: color, width, height }), line = (d, color, w) => d && Path({ d, stroke: color, lineWidth: w * u, lineCap: "round", width, height }), box = { width, height, label: "Kedi " + now.does, ...o };
-  if (!c) return ZStack(box, line(p.marks, "#FFFFFF99", 2.2), line(p.lock, "white", 2.8), fill(p.dots, "white"));
+  if (!c) return ZStack(box, fill(p.fur, "#FFFFFF" + lock), line(p.marks, "#FFFFFF99", 2.2), line(p.lock, "white", 2.8), fill(p.lockDots, "white"));
   const tail = [line(p.tail, c.edge, 9.4), line(p.tail, c.fur, 5.6), line(p.tip, c.cream, 5.6)];
-  return ZStack(box, fill(p.prop, c.prop), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), line(p.marks, c.dark, 2.4), fill(p.pink, c.pink), line(p.line, c.edge, 2), p.front && tail, line(p.face, c.face, 2), fill(p.dots, c.face), fill(p.light, "#FFFFFF"));
+  return ZStack(box, fill(p.prop, c.prop), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), line(p.marks, c.dark, 2.4), fill(p.pink, c.pink), line(p.line, c.edge, 2), p.front && tail, line(p.face, c.face, 2), fill(p.dots, c.eye), fill(p.light, "#FFFFFF"));
 };
 const time = h => String(h).padStart(2, "0") + ".00";
 const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : p.does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
 widget = {
   layout: 2,
   initialState: {},
-  settings: { name: { title: "Ad", type: "text", default: "Kedi" } },
+  settings: { title: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Kedi rengi", type: "list", choices: Object.keys(COATS), default: "Turuncu" } },
   refreshMinutes: 240,
   timeline(ctx) { const first = Math.floor(ctx.now / HALF) + 1; return Array.from({ length: 24 }, (_, i) => ({ at: (first + i) * HALF, state: {} })); },
   render(ctx) {
-    const f = ctx.family, now = nowIn(ctx.now), c = now.night ? MOON : SUN, name = settingsOf(ctx).name.trim() || "Kedi", root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
+    const f = ctx.family, now = nowIn(ctx.now), c = colorsOf(coatOf(ctx), now.night), name = settingsOf(ctx).title.trim() || "Kedi", root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
     const who = Text(name, { font: 15, color: c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" }), says = (font, height, lines) => Text(now.says, { font, weight: "bold", lineLimit: lines, height, maxWidth: "infinity", frameAlign: "topLeading" });
     if (f === "small") return VStack({ ...root, align: "leading" }, says(13, 36, 2), Spacer({ minLength: 0 }), HStack({ maxWidth: "infinity" }, cat(now, 96, c)));
     const hero = HStack({ spacing: 16, align: "center", maxWidth: "infinity" }, cat(now, 130, c), VStack({ align: "leading", spacing: 4, maxWidth: "infinity" }, who, says(20, 78, 3)));
@@ -93,8 +103,8 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => cat(nowIn(ctx.now), 50, null),
-    rectangular: ctx => { const now = nowIn(ctx.now); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, null), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
+    circular: ctx => cat(nowIn(ctx.now), 50, null, coatOf(ctx).lock),
+    rectangular: ctx => { const now = nowIn(ctx.now); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, null, coatOf(ctx).lock), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
     inline: ctx => Text("Kedi " + nowIn(ctx.now).does, { lineLimit: 1 }),
   },
 };

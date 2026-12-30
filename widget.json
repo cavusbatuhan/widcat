@@ -1,7 +1,28 @@
-{"skill": "97be1c24.577eaaa0", "harness": "1.1", 
+{
+ "skill": "97be1c24.02c78640",
+ "harness": "1.1",
  "name": "Ev Kedisi",
- "prompt": "Kilit ekranının diğer yarısına eğlenceli bir şey: saate göre yaşayan kedi. Gece uyusun, sabah gerinsin, öğlen camdan baksın, akşam yemek beklesin, arada laf soksun. Gün içinde pozu ve lafı değişsin.",
- "look": {"level": 4, "style": "Cat by the hour", "idea": "Kedinin şu an ne yaptığı ve lafı", "hero": "Çizgi kedi, saatin pozunda", "archetype": "picture", "palette": "mint by day, navy at night, ginger cat", "type": "rounded"},
- "hosts": [], "location": false, "settings": [], "connector": null, "input": true,
- "updates": [{"kind": "clock", "origin": "asked", "words": "Gün içinde pozu ve lafı değişsin", "every": 30}]
+ "prompt": "Kilit ekranının diğer yarısına eğlenceli bir şey: saate göre yaşayan kedi. Gece uyusun, sabah gerinsin, öğlen camdan baksın, akşam yemek beklesin, arada laf soksun. Gün içinde pozu ve lafı değişsin. Kedinin rengi seçilebilsin: varsayılan turuncu, siyah da olsun.",
+ "look": {
+  "level": 4,
+  "style": "Cat by the hour",
+  "idea": "Kedinin şu an ne yaptığı ve lafı",
+  "hero": "Çizgi kedi, saatin pozunda",
+  "archetype": "picture",
+  "palette": "mint by day, navy at night, ginger cat by default, black, gray, white or brown by a setting",
+  "type": "rounded"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "input": true,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "asked",
+   "words": "Gün içinde pozu ve lafı değişsin",
+   "every": 30
+  }
+ ]
 }

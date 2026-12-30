@@ -1,10 +1,10 @@
 # Ev Kedisi
 
-iPhone kilit ekranında ve ana ekranında günün saatine göre yaşayan turuncu bir kedi. Gece uyur, sabah gerinir, camdan kuşlara bakar, mama bekler, kutuya girer. Yarım saatte bir de laf eder.
+iPhone kilit ekranında ve ana ekranında günün saatine göre yaşayan bir kedi. Gece uyur, sabah gerinir, camdan kuşlara bakar, mama bekler, kutuya girer. Yarım saatte bir de laf eder.
 
-*A ginger cat for the iPhone Lock Screen and Home Screen. Its pose follows the hour, and it says something new every half hour (in Turkish).*
+*A cat for the iPhone Lock Screen and Home Screen. Its pose follows the hour, and it says something new every half hour (in Turkish).*
 
-![Kedinin dokuz pozu ve kilit ekranı çizimleri](onizleme.svg)
+![Kedinin dokuz pozu, renkleri ve kilit ekranı çizimleri](onizleme.svg)
 
 ## Günü nasıl geçiyor?
 
@@ -33,13 +33,20 @@ Gerekenler: iOS 26.4 veya üstü, güncel Claude uygulaması ve widget yapabilen
 2. Claude'da yeni bir sohbet aç, iki dosyayı ekle ve şunu yaz: "Bu dosyalardan iPhone widget'ımı yap, tasarımı değiştirme."
 3. Kilit ekranına basılı tut, **Özelleştir**'e dokun, Claude'dan **Widgets** ekle ve Ev Kedisi'ni seç.
 
-Kedine **Araç Takımını Düzenle > Ad** ayarından isim verebilirsin.
+## Kedini seç
+
+Widget'a basılı tutup **Araç Takımını Düzenle**'ye dokun:
+
+- **Rengi:** Turuncu, Siyah, Gri, Beyaz ya da Kahverengi.
+- **Adı:** orta ve daha büyük boylarda görünür.
+
+Kilit ekranında iOS bütün widget'ları saatin rengine boyar. Orada kedinin rengi değil, gövdesinin açıklığı değişir.
 
 ## Kendine göre değiştir
 
 - **Laflar ve saatler:** `widget.js` içindeki `DAY` listesi.
 - **Pozlar:** `POSES`. Her çizim 100x80'lik bir kutuda.
-- **Renkler:** açık ve koyu mod `SUN`, gece `MOON`.
+- **Renkler:** açık ve koyu mod `SUN`, gece `MOON`, kedinin renkleri `COATS`.
 
 Kilit ekranı tek renk olduğu için orada daha sade, ayrı bir çizim kullanılıyor. Widget internete bağlanmaz, konum ya da kişisel veri okumaz.
 

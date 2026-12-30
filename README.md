@@ -37,8 +37,9 @@ Gerekenler: iOS 26.4 veya üstü, güncel Claude uygulaması ve widget yapabilen
 
 Widget'a basılı tutup **Araç Takımını Düzenle**'ye dokun:
 
-- **Rengi:** Turuncu (uzun tüylü, kehribar gözlü) ya da Siyah (kısa tüylü, sarı gözlü).
-- **Adı:** orta ve daha büyük boylarda görünür.
+- **Seçenek (rengi):** Turuncu (uzun tüylü, kehribar gözlü) ya da Siyah (kısa tüylü, sarı gözlü).
+- **Metin (adı):** orta ve daha büyük boylarda görünür.
+- **Etkin (30 dakikada bir yeni poz):** kapalıyken kedi yukarıdaki plana uyar, yalnızca lafı yarım saatte bir değişir. Açıkken buçuklarda araya başka bir poz da girer.
 
 Kilit ekranında iOS bütün widget'ları saatin rengine boyar. Orada kedinin rengi değil, gövdesinin açıklığı değişir.
 

@@ -1,8 +1,8 @@
 {
- "skill": "97be1c24.a7521650",
+ "skill": "97be1c24.01fb7a13",
  "harness": "1.1",
  "name": "Ev Kedisi",
- "prompt": "Kilit ekranının diğer yarısına eğlenceli bir şey: saate göre yaşayan kedi. Gece uyusun, sabah gerinsin, öğlen camdan baksın, akşam yemek beklesin, arada laf soksun. Gün içinde pozu ve lafı değişsin. Kedinin rengi seçilebilsin: varsayılan turuncu, siyah da olsun.",
+ "prompt": "Kilit ekranının diğer yarısına eğlenceli bir şey: saate göre yaşayan kedi. Gece uyusun, sabah gerinsin, öğlen camdan baksın, akşam yemek beklesin, arada laf soksun. Gün içinde pozu ve lafı değişsin. Kedinin rengi seçilebilsin: varsayılan turuncu, siyah da olsun. Poz istenirse 30 dakikada bir değişsin.",
  "look": {
   "level": 4,
   "style": "Cat by the hour",

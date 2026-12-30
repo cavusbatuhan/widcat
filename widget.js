@@ -56,13 +56,15 @@ const DAY = [
   { h: 19, pose: "hungry", does: "akşam maması ister", says: ["Akşam yemeği. Hemen.", "Hiç yemedim. Yemin ederim.", "Kap yarı dolu değil, boş.", "Miyav. Lütfen."] },
   { h: 20, pose: "full", does: "karnı tok, mırlıyor", says: ["Karnım tok, sırtım pek.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "Eline sağlık."] },
   { h: 21, pose: "sit", does: "seni izliyor", says: ["Bir bölüm daha. Buradayım.", "Kucağın boş mu?", "Bardağı ittim. Pardon.", "Bugün iyi iş çıkardın."] },
-  { h: 23, pose: "sleep", does: "uyuyor", says: ["Işığı kapat.", "Yatağın ortası benim.", "İyi geceler. Buradayım.", "Yarın yine oynarız."] },
+  { h: 23, pose: "sleep", does: "uyuyor", says: ["Işığı kapat.", "Yatağın ortası benim.", "İyi geceler. Buradayım.", "Yarın yine oynarız."], up: ["Işık hâlâ açık mı?", "Hadi, uyku vakti.", "Bir masal anlat."] },
 ];
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const HALF = 1800000;
-const nowIn = ms => {
-  const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), part = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
-  const list = part.up && turn % 2 ? part.up : part.says;
+// Ayar açıksa buçuklarda araya giren hâller: gündüz ve akşam. Şimdiki ya da sıradaki poz tekrar etmez.
+const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box"] : ["loaf", "box", "sit"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
+const nowIn = (ms, lively) => {
+  const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
+  const part = lively && turn % 2 && !own.up ? between(h, i, day + h) : own, list = part.up && turn % 2 ? part.up : part.says;
   let says = list[(day + Math.floor(turn / (part.up ? 2 : 1))) % list.length];
   if (turn % 2 === 0) {
     if (date === 1231 && h >= 19) says = "Yeni yıl, aynı kap.";
@@ -95,11 +97,11 @@ const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const 
 widget = {
   layout: 2,
   initialState: {},
-  settings: { title: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Kedi rengi", type: "list", choices: Object.keys(COATS), default: "Turuncu" } },
+  settings: { text: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Kedi rengi", type: "list", choices: Object.keys(COATS), default: "Turuncu" }, enabled: { title: "30 dk'da bir yeni poz", type: "toggle", default: false } },
   refreshMinutes: 240,
   timeline(ctx) { const first = Math.floor(ctx.now / HALF) + 1; return Array.from({ length: 24 }, (_, i) => ({ at: (first + i) * HALF, state: {} })); },
   render(ctx) {
-    const f = ctx.family, now = nowIn(ctx.now), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = settingsOf(ctx).title.trim() || "Kedi", root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
+    const f = ctx.family, now = nowIn(ctx.now, settingsOf(ctx).enabled), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = settingsOf(ctx).text.trim() || "Kedi", root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
     const who = Text(name, { font: 15, color: c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" }), says = (font, height, lines) => Text(now.says, { font, weight: "bold", lineLimit: lines, height, maxWidth: "infinity", frameAlign: "topLeading" });
     if (f === "small") return VStack({ ...root, align: "leading" }, says(13, 36, 2), Spacer({ minLength: 0 }), HStack({ maxWidth: "infinity" }, cat(now, 96, coat, c)));
     const hero = HStack({ spacing: 16, align: "center", maxWidth: "infinity" }, cat(now, 130, coat, c), VStack({ align: "leading", spacing: 4, maxWidth: "infinity" }, who, says(20, 78, 3)));
@@ -110,8 +112,8 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => cat(nowIn(ctx.now), 50, coatOf(ctx)),
-    rectangular: ctx => { const now = nowIn(ctx.now); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, coatOf(ctx)), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
-    inline: ctx => Text("Kedi " + nowIn(ctx.now).does, { lineLimit: 1 }),
+    circular: ctx => cat(nowIn(ctx.now, settingsOf(ctx).enabled), 50, coatOf(ctx)),
+    rectangular: ctx => { const now = nowIn(ctx.now, settingsOf(ctx).enabled); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, coatOf(ctx)), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
+    inline: ctx => Text("Kedi " + nowIn(ctx.now, settingsOf(ctx).enabled).does, { lineLimit: 1 }),
   },
 };

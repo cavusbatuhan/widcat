@@ -1,4 +1,4 @@
-// Ev Kedisi: poz günün saatinden, laf yarım saatte bir değişir. Çizimler 100x80'lik kutuda, "x y,x y" çiftleriyle yazılır.
+// Ev Kedisi: poz günün saatinden, laf beş dakikada bir değişir. Çizimler 100x80'lik kutuda, "x y,x y" çiftleriyle yazılır.
 const toPath = s => s.match(/[MLCQZ][^MLCQZ]*/g).map(c => [c[0], ...c.slice(1).split(/[ ,]+/).filter(Boolean).map((v, i) => Math.round(v / (i % 2 ? 80 : 100) * 1000) / 1000)]);
 const put = (s, x, y, r) => s.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => (x + a * r).toFixed(1) + " " + (y + b * r).toFixed(1));
 // Kafa: MANE uzun tüylü turuncu, SLEEK kısa ve ince tüylü siyah, PLAIN_NICK turuncunun kilit ekranındaki sade hâli.
@@ -66,34 +66,67 @@ const posesFor = pose => ({
 // Günün planı: başlangıç saati, poz, ne yaptığı, lafları
 // "up": gece buçuklarda tek gözle. "off": hafta sonu ne yaptığı ve lafları
 const DAY = [
-  { h: 0, pose: "sleep", does: "uyuyor", says: ["Şşş. Rüyamda ton balığı var.", "Beş dakika daha.", "Yanına kıvrıldım.", "Uyuyorum. Sen de uyu."], up: ["Sen niye ayaktasın?", "Telefonu bırak, yat.", "Gel, biraz uyuyalım.", "Bu saatte mama mı var?"] },
-  { h: 6, pose: "stretch", does: "yeni uyandı", says: ["Önce esne, sonra dünya.", "Günaydın. Çok yoruldum.", "Kalktım. Sayılır.", "Bugün güzel geçecek."] },
-  { h: 7, pose: "hungry", does: "kahvaltı bekliyor", says: ["Kalk. Kap boş.", "Alarmın benim. Miyav.", "Kap boş. Ben üzgün.", "Erken kalkan mama verir."] },
-  { h: 8, pose: "drive", does: "işe gidiyor", says: ["Kemerini tak. Çıktık.", "Sağa sinyal, sola miyav.", "Radyoyu ben seçerim.", "Ehliyetim var. Galiba."], off: { does: "gezmeye çıktı", says: ["Hafta sonu gezmesi!", "Nereye? Fark etmez.", "Camı aç, rüzgâr gelsin.", "Yol uzun, mama bol."] } },
-  { h: 9, pose: "laptop", does: "laptopta çalışıyor", says: ["Klavye sıcak. Çalışıyorum.", "Toplantım var. Sessiz ol.", "Bu mail bir fare değilmiş.", "Kaydet. Kaydet. Miyav."], off: { does: "film izliyor", says: ["Bugün iş yok, film var.", "Başrol kedi olmalıydı.", "Mısır yok mu? Mama?", "Bir film daha."] } },
-  { h: 10, pose: "window", does: "camda nöbette", says: ["O güvercin bana baktı.", "Kuşlarla toplantım var.", "Mahalle bana emanet.", "Karşı kedi yine orada."] },
-  { h: 11, pose: "water", does: "su molasında", says: ["Su içtin mi? Ben içtim.", "Bir bardak da sana.", "Bardağı itmedim bu sefer.", "Su iç, tüyün parlasın."] },
-  { h: 12, pose: "hungry", does: "öğle maması ister", says: ["Öğle arası. Mama arası.", "Ne yiyorsun? Bana da.", "Bir lokma paylaşsak?", "Ellerini yıka, yiyelim."] },
-  { h: 13, pose: "full", does: "karnı tok, mutlu", says: ["Karnım doydu. Mutluyum.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "En iyi mama buydu."] },
-  { h: 14, pose: "loaf", does: "somun ekmek oldu", says: ["Şu an somun ekmeğim.", "Mola ver. Beni sev.", "Nereye kıvrılsam, evim ora.", "Dolabın tepesi benim."] },
-  { h: 15, pose: "laptop", does: "laptopta çalışıyor", says: ["Son bir satır daha.", "Kahve bitti. Panik yok.", "Kuyruğum enter'a bastı.", "Az kaldı, dayan."], off: { does: "oyun oynuyor", says: ["Fareyi yakaladım!", "Bir el daha.", "Bu oyunda balık yok.", "Kazandım. Ödül mama."] } },
-  { h: 16, pose: "box", does: "kutuda", says: ["Kargo geldi: ben.", "Kutu benim. İçi de benim.", "Sığıyorsam otururum.", "Beni burada bulamazlar."] },
-  { h: 17, pose: "traffic", does: "trafikte bekliyor", says: ["Yeşil yandı. Hadi!", "Korna yok, miyav var.", "Yürüsek varmıştık.", "Mama soğuyor, ilerle."], off: { does: "dönüş trafiğinde", says: ["Herkes mi gezmiş?", "Dönüş yolu hep uzun.", "Kırmızı hiç bitmiyor.", "Az kaldı. Dedi biri."] } },
-  { h: 18, pose: "run", does: "koşuyor", says: ["Beş tur daha!", "Koş! Neden? Bilmem.", "Nefes al. Mırla. Koş.", "Koridor rekoru benim."] },
-  { h: 19, pose: "hungry", does: "akşam maması ister", says: ["Akşam yemeği. Hemen.", "Hiç yemedim. Yemin ederim.", "Kap yarı dolu değil, boş.", "Miyav. Lütfen."] },
-  { h: 20, pose: "full", does: "karnı tok, mırlıyor", says: ["Karnım tok, sırtım pek.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "Eline sağlık."] },
-  { h: 21, pose: "sit", does: "seni izliyor", says: ["Bir bölüm daha. Buradayım.", "Kucağın boş mu?", "Bardağı ittim. Pardon.", "Bugün iyi iş çıkardın."] },
-  { h: 23, pose: "sleep", does: "uyuyor", says: ["Işığı kapat.", "Yatağın ortası benim.", "İyi geceler. Buradayım.", "Yarın yine oynarız."], up: ["Işık hâlâ açık mı?", "Hadi, uyku vakti.", "Bir masal anlat."] },
+  { h: 0, pose: "sleep", does: "uyuyor", says: ["Şşş. Rüyamda balık var.", "Beş dakika daha.", "Yanına kıvrıldım.", "Uyuyorum. Sen de uyu.", "Zzz. Mırrr. Zzz.", "Yorganın yarısı benim.", "Ayaklarını kıpırdatma.", "Rüyada kuş peşindeyim.", "Sessiz ol, uyuyorum.", "Burası tam kedi sıcağı.", "Patim seğirdi. Rüyadan.", "Sabaha çok var."], up: ["Sen niye ayaktasın?", "Telefonu bırak, yat.", "Gel, biraz uyuyalım.", "Bu saatte mama mı var?", "Hâlâ mı? Saat kaç?", "Ekranı kapat, beklerim.", "Uykun mu kaçtı?", "Koyun değil, kedi say.", "Yarın yorgun olacaksın.", "Işık gözüme geliyor.", "Ne okuyorsun bu saatte?", "Sabah konuşsak?"] },
+  { h: 6, pose: "stretch", does: "yeni uyandı", says: ["Önce esne, sonra dünya.", "Günaydın. Çok yoruldum.", "Kalktım. Sayılır.", "Bugün güzel geçecek.", "Sen de bir esne.", "Rüyanda beni gördün mü?", "Perdeyi aç, güneş gelsin.", "Saçın çok komik."] },
+  { h: 7, pose: "hungry", does: "kahvaltı bekliyor", says: ["Kalk. Kap boş.", "Alarmın benim. Miyav.", "Kap boş. Ben üzgün.", "Erken kalkan mama verir.", "Kahvaltı yaptın mı?", "Kahven var, mamam yok.", "Kabıma bir bakar mısın?", "Bugün ne yiyoruz?"] },
+  { h: 8, pose: "drive", does: "işe gidiyor", says: ["Kemerini tak. Çıktık.", "Sağa sinyal, sola miyav.", "Radyoyu ben seçerim.", "Ehliyetim var. Galiba.", "Anahtarını aldın mı?", "Ocağı kapattın mı?", "Bu şarkıyı açsana.", "Camdan bakmak serbest mi?"], off: { does: "gezmeye çıktı", says: ["Hafta sonu gezmesi!", "Nereye? Fark etmez.", "Camı aç, rüzgâr gelsin.", "Yol uzun, mama bol.", "Bugün plan yok, yol var.", "Mola verelim mi?", "Haritayı ben tutarım.", "Deniz mi, dağ mı?"] } },
+  { h: 9, pose: "laptop", does: "laptopta çalışıyor", says: ["Klavye sıcak. Çalışıyorum.", "Toplantım var. Sessiz ol.", "Bu mail bir fare değilmiş.", "Kaydet. Kaydet. Miyav.", "O maili attın mı?", "Şifren neden 'kedi' değil?", "Kaç sekmen açık?", "Kameran kapalı mı?"], off: { does: "film izliyor", says: ["Bugün iş yok, film var.", "Başrol kedi olmalıydı.", "Mısır yok mu? Mama?", "Bir film daha.", "Sonunu söyleme.", "Bu sahnede ağladım.", "Sen ne izliyorsun?", "Altyazı miyavca mı?"] } },
+  { h: 10, pose: "window", does: "camda nöbette", says: ["O güvercin bana baktı.", "Kuşlarla toplantım var.", "Mahalle bana emanet.", "Karşı kedi yine orada.", "Bu kuşu tanıyor musun?", "Komşu yine geç kaldı.", "Hava nasıl orada?", "Bir yaprak düştü. Not aldım."] },
+  { h: 11, pose: "water", does: "su molasında", says: ["Su içtin mi? Ben içtim.", "Bir bardak da sana.", "Bardağı itmedim bu sefer.", "Su iç, tüyün parlasın.", "Bugün kaç bardak oldu?", "Pipet benim fikrimdi.", "Kahve su sayılmaz.", "Şerefe. Miyav."] },
+  { h: 12, pose: "hungry", does: "öğle maması ister", says: ["Öğle arası. Mama arası.", "Ne yiyorsun? Bana da.", "Bir lokma paylaşsak?", "Ellerini yıka, yiyelim.", "Öğlen ne var?", "Ekran başında yeme.", "O tavuk mu? Tavuk mu o?", "Bakma öyle, paylaş."] },
+  { h: 13, pose: "full", does: "karnı tok, mutlu", says: ["Karnım doydu. Mutluyum.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "En iyi mama buydu.", "Sen de doydun mu?", "Göbeğe dokunmak yasak.", "Tatlı var mı?", "Kalkamam. Çok doydum."] },
+  { h: 14, pose: "loaf", does: "somun ekmek oldu", says: ["Şu an somun ekmeğim.", "Mola ver. Beni sev.", "Nereye kıvrılsam, evim ora.", "Dolabın tepesi benim.", "Patilerim nerede? Sır.", "Omuzlarını indir.", "Bir dakika gözünü kapat.", "Fırından yeni çıktım."] },
+  { h: 15, pose: "laptop", does: "laptopta çalışıyor", says: ["Son bir satır daha.", "Kahve bitti. Panik yok.", "Kuyruğum enter'a bastı.", "Az kaldı, dayan.", "Bugün ne bitirdin?", "Yedek aldın mı?", "Bu hata benden değil.", "Molayı hak ettin."], off: { does: "oyun oynuyor", says: ["Fareyi yakaladım!", "Bir el daha.", "Bu oyunda balık yok.", "Kazandım. Ödül mama.", "Sıra sende. Şaka, bende.", "Hile yapmadım. Miyav.", "Seviyen kaç oldu?", "Kolu ver, göstereyim."] } },
+  { h: 16, pose: "box", does: "kutuda", says: ["Kargo geldi: ben.", "Kutu benim. İçi de benim.", "Sığıyorsam otururum.", "Beni burada bulamazlar.", "Kutuyu atmadın, değil mi?", "İçinde ne vardı? Bana ne.", "Kiraya vermiyorum.", "Sen de bir kutu bul."] },
+  { h: 17, pose: "traffic", does: "trafikte bekliyor", says: ["Yeşil yandı. Hadi!", "Korna yok, miyav var.", "Yürüsek varmıştık.", "Mama soğuyor, ilerle.", "Kaçıncı kırmızı bu?", "Eve ne zaman varırız?", "Sen kullanırken bakma.", "Şerit değiştirme, sabret."], off: { does: "dönüş trafiğinde", says: ["Herkes mi gezmiş?", "Dönüş yolu hep uzun.", "Kırmızı hiç bitmiyor.", "Az kaldı. Dedi biri.", "Yarın da gezer miyiz?", "Uyursam uyandır.", "Fotoğraf çektin mi?", "Ayağımda kum var."] } },
+  { h: 18, pose: "run", does: "koşuyor", says: ["Beş tur daha!", "Koş! Neden? Bilmem.", "Nefes al. Mırla. Koş.", "Koridor rekoru benim.", "Sen de gelsene?", "Bugün kaç adım attın?", "Bandım uğurlu.", "Görünmez fareyi gördüm."] },
+  { h: 19, pose: "hungry", does: "akşam maması ister", says: ["Akşam yemeği. Hemen.", "Hiç yemedim. Yeminle.", "Kap yarı dolu değil, boş.", "Miyav. Lütfen.", "Bu akşam ne pişiyor?", "Mutfaktan ses geldi.", "Dolap açıldı. Duydum.", "Günün nasıl geçti?"] },
+  { h: 20, pose: "full", does: "karnı tok, mırlıyor", says: ["Karnım tok, sırtım pek.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "Eline sağlık.", "Bulaşık sende, tamam mı?", "Çay koyar mısın?", "Biraz hareketsiz kalalım.", "Bugün iyi bir gündü."] },
+  { h: 21, pose: "sit", does: "seni izliyor", says: ["Bir bölüm daha. Buradayım.", "Kucağın boş mu?", "Bardağı ittim. Pardon.", "Bugün iyi iş çıkardın.", "Bugün seni ne güldürdü?", "Yarın ne yapıyoruz?", "Battaniyeyi paylaşalım.", "Seni biraz izledim.", "Diş fırçaladın mı?", "Yavaş yavaş yatalım.", "Kime yazıyorsun?", "Sana iyi ki varsın dedim."] },
+  { h: 23, pose: "sleep", does: "uyuyor", says: ["Işığı kapat.", "Yatağın ortası benim.", "İyi geceler. Buradayım.", "Yarın yine oynarız.", "Alarm kurdun mu?", "Bugünlük bu kadar.", "Sağa kay biraz.", "Rüyada buluşuruz."], up: ["Işık hâlâ açık mı?", "Hadi, uyku vakti.", "Bir masal anlat.", "Son bir video mu?", "Telefon da uyusun.", "Gözlerin kapanıyor."] },
 ];
+// Gün içinde araya karışan laflar, bir soru ve 5 dakika sonra gelen cevabı, yarım saat süren küçük hikâyeler
+const CHAT = ["Yine mi sen?", "Bu kaçıncı bakışın?", "Saate baktın, bana değil.", "Aklında ben mi varım?", "Kim yazdı? Söyle.", "Bildirim yok. Ben varım.", "Beni özledin mi?", "Şu an ne yapıyorsun?", "Bir gülümse bakayım.", "Beni sevdin mi bugün?", "Kilidi açmadan sev.", "Parmağın çok hızlı.", "Kaç dakikadır buradasın?", "Ben buradayım, sen?", "Bana bir şey mi dedin?", "Sırtını dikleştir.", "Derin bir nefes al.", "Pencereyi biraz arala.", "Birini ara, sevinsin.", "Gözlerini dinlendir.", "Şarjın kaç? Benimki yüz.", "Duvar kâğıdın güzelmiş.", "Tüyüm yakışmış mı?", "Sence ben tatlı mıyım?", "Patimi tutar mısın?", "Kuyruğumu gördün mü?", "Dışarıda ne var?", "Hangi şarkı takıldı diline?", "Bugün kime iyilik ettin?", "En son ne zaman güldün?", "Aklından ne geçti?", "Sır tutabilir misin?", "Bir şey itsem mi?", "Masadaki bardak sağlam mı?", "Çorabının teki bende.", "Şunu ben yapmadım.", "Miyav dedim. Duymadın.", "Bana göz kırptın mı?", "Yavaş göz kırp: seviyorum.", "Kulağımın arkası boşta.", "Tarağım nerede?", "Halı kendi kendine kaydı.", "Perdeye ben çıkmadım.", "Telefonun sıcak mı? Oturayım.", "Cebinde mama var mı?", "Tek başına bana gülme.", "Ekranı parlat, iyi çıkayım.", "Beni kime gösterdin?", "Az önce de baktın.", "Tamam, bir daha bak."];
+const DUOS = [["Bil bakalım ne kırdım?", "Bardak. Mavi olan."], ["Sence kaç saat uyudum?", "On altı. Az geldi."], ["Sana bir sır vereyim mi?", "Köpekten korkarım. Biraz."], ["Kapıda kim var, bil?", "Kimse. Yine de baktım."], ["En sevdiğim yer neresi?", "Senin oturacağın yer."], ["Terliğin nerede, bil?", "Ben de bilmem. Miyav."], ["Kaç canım kaldı, tahmin et?", "Dokuz. Dikkatliyim."], ["Bir kediyi ne mutlu eder?", "Açılan bir mama kutusu."], ["Sence neden bakıyorum?", "Hiç. Güzelsin diye."], ["Bugün ne öğrendim?", "Kapılar içeri de açılıyor."], ["Beni mi çağırdın?", "Duydum. Gelmedim."], ["Dünyanın merkezi neresi?", "Güneş vuran halı."], ["Bir şey isteyebilir miyim?", "Unuttum. Mama olabilir."], ["Masada ne vardı, hatırla?", "Artık yerde."], ["Sence hangimiz patron?", "Doğru cevap: miyav."], ["Neden koştum az önce?", "Bilsem durmazdım."]];
+const STORIES = {
+  hungry: ["Kaba baktım. Boş.", "Sana baktım.", "Tekrar kaba baktım.", "Ayağına dolandım.", "Dolaba yürüdün!", "Su içmişsin. Yazık."],
+  drive: ["Çıktık. Hava güzel.", "Bu yol bildiğim yol.", "Sağa dön dedim.", "Sola döndün.", "Manzara fena değil.", "Neyse, vardık sayılır."],
+  laptop: ["Yeni bir dosya açtım.", "Çok güzel gidiyor.", "Klavyeden geçtim.", "Dosya artık: şşşşşşjk", "Geri al. Geri al!", "Böyle daha iyi oldu."],
+  window: ["Bir kuş kondu.", "Donup kaldım.", "O da dondu.", "Kuyruğum oynadı.", "Gitti.", "Zaten yakın değildik."],
+  water: ["Bardağa su koydun.", "Çok güzel duruyor.", "Kenara biraz yakın.", "Patim uzandı.", "Dur, içiyorum sadece.", "Gördün mü? Uslu durdum."],
+  full: ["Göbeğimi açtım.", "Bu bir davet mi?", "Sevebilirsin.", "Bir, iki, üç.", "Tamam, yeter.", "Tuzaktı. Mırrr."],
+  loaf: ["Güneş halıya geldi.", "Ben de geldim.", "Güneş biraz kaydı.", "Ben de kaydım.", "Güneş gitti.", "Yarın aynı saatte."],
+  box: ["Kapı çaldı. Kargo!", "Kutu büyükmüş.", "İçinden bir şey çıktı.", "O kimin umurunda?", "Kutu bende kaldı.", "Güzel alışverişti."],
+  traffic: ["Yeşil yandı!", "Öndeki uyuyor.", "Miyavladım.", "Kırmızı oldu.", "Harika.", "Ben yürüyorum."],
+  run: ["Hazır. Başla!", "Salon geçildi.", "Halı kaydı!", "Duvar. Merhaba duvar.", "Dönüyorum. Çok hızlı!", "Bitti. Su lütfen."],
+  sit: ["Bardak masada.", "Ona bakıyorum.", "Sen bana bakıyorsun.", "Bir santim ittim.", "Hayır mı dedin?", "Tamam. Yarın iterim."],
+};
+// Kendi laflarını buraya ekle: gündüzleri saatte bir çıkarlar. Örnek: ["Akşama makarna?", "Seni çok seviyorum."]
+const OWN = [];
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
-const HALF = 1800000;
+const STEP = 300000;
+const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 16777619) ^ b; h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0; };
+// Listeyi karıştırıp sırayla verir: liste bitmeden aynı laf dönmez.
+const deal = (list, n, seed) => { const order = list.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = hash(seed, i) % (i + 1); [order[i], order[j]] = [order[j], order[i]]; } return list[order[n % list.length]]; };
+const inTurn = (list, n) => deal(list, n, Math.floor(n / list.length) + 7);
+// Yarım saat 6 dilimdir. Gündüz: hikâye, soru-cevap ya da o işin lafı ile sohbet sırayla. Gece yalnız uykulu laflar.
+const sayAt = ({ part, awake, isOff, day, turn, slot, from }) => {
+  const list = awake ? part.up : part.says, luck = hash(day, turn) % 5;
+  if (part.up) return deal(list, (turn >> 1) * 6 + slot, day * 2 + turn % 2);
+  if (!luck && !isOff && STORIES[part.pose]) return STORIES[part.pose][slot];
+  if ((luck === 1 || luck === 2) && (slot === 2 || slot === 3)) return inTurn(DUOS, day * 48 + turn)[slot - 2];
+  if (slot === 5 && turn % 2 && OWN.length) return inTurn(OWN, day * 24 + (turn >> 1));
+  if (slot % 2) return inTurn(CHAT, (day * 48 + turn) * 3 + (slot >> 1));
+  return deal(list, Math.abs(turn - from * 2) * 3 + (slot >> 1), day * 24 + part.h);
+};
 // Ayar açıksa buçuklarda araya giren hâller: gündüz ve akşam. Şimdiki ya da sıradaki poz tekrar etmez.
 const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box", "water", "run"] : ["loaf", "box", "water"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
 const nowIn = (ms, lively) => {
   const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
   const plan = lively && turn % 2 && !own.up ? between(h, i, day + h) : own, part = plan.off && (week === 6 || !week) ? { ...plan, ...plan.off } : plan, list = part.up && turn % 2 ? part.up : part.says;
-  let says = list[(day + Math.floor(turn / (part.up ? 2 : 1))) % list.length];
-  if (turn % 2 === 0) {
+  const slot = Math.floor(d.getMinutes() / 5) % 6, awake = list === part.up;
+  let says = sayAt({ part, awake, isOff: plan.off && part !== plan, day, turn, slot, from: own.h });
+  if (turn % 2 === 0 && !slot) {
     if (date === 1231 && h >= 19) says = "Yeni yıl, aynı kap.";
     else if (date === 101 && h < 6) says = "Yılın ilk uykusu benim.";
     else if (week === 1 && h === 6) says = "Pazartesi mi? Geri yat.";
@@ -130,8 +163,9 @@ widget = {
   layout: 2,
   initialState: {},
   settings: { text: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Renk", type: "list", choices: Object.keys(COATS), default: "Turuncu" }, enabled: { title: "30 dk'da bir yeni poz", type: "toggle", default: false } },
-  refreshMinutes: 240,
-  timeline(ctx) { const first = Math.floor(ctx.now / HALF) + 1; return Array.from({ length: 24 }, (_, i) => ({ at: (first + i) * HALF, state: {} })); },
+  refreshMinutes: 60,
+  // Bellek için az görüntü: ana ekranda 2, kilit ekranında 3 saat ileri. iOS saatte bir yeniler.
+  timeline(ctx) { const first = Math.floor(ctx.now / STEP) + 1, length = ["small", "medium", "large", "extraLarge", "extraWide"].includes(ctx.family) ? 24 : 36; return Array.from({ length }, (_, i) => ({ at: (first + i) * STEP, state: {} })); },
   render(ctx) {
     const f = ctx.family, now = nowIn(ctx.now, settingsOf(ctx).enabled), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = String(settingsOf(ctx).text ?? "").trim() || "Kedi", root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
     const who = Text(name, { font: 15, color: c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" }), says = (font, height, lines) => Text(now.says, { font, weight: "bold", lineLimit: lines, height, maxWidth: "infinity", frameAlign: "topLeading" });

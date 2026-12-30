@@ -110,7 +110,7 @@ const MOON = { ground: "#1B2140", ink: "#FFFFFF", soft: "#FFFFFFB3", prop: "#334
 // Kedi renkleri: her renk [açık mod, koyu mod ve gece]. "lock": kilit ekranındaki gri tonları.
 const COATS = {
   Turuncu: { poses: posesFor(poseFor(true)), tail: 11.5, lock: { fur: "#FFFFFF", ink: "#000000", mark: "#6E6E6E" }, colors: { edge: ["#4A2410", "#FFE0C2"], face: ["#35180A", "#2A1206"], eye: ["#E9B23A", "#E9B23A"], fur: ["#F09A50", "#DB8238"], dark: ["#BF5F22", "#A34E18"], cream: ["#FBD3A4", "#F5BF88"], pink: ["#F2837C", "#EC776F"], nose: ["#E9756E", "#E0655E"] } },
-  Siyah: { poses: posesFor(poseFor(false)), tail: 7.6, lock: { fur: "#5A5A5A", ink: "#FFFFFF", mark: "#8C8C8C" }, colors: { edge: ["#120D0D", "#E4DAD6"], face: ["#F1EAE6", "#F1EAE6"], eye: ["#E6E062", "#E6E062"], fur: ["#332A2A", "#2E2626"], dark: ["#5C463D", "#5C463D"], cream: ["#4E3830", "#4A352E"], pink: ["#9A6464", "#8F5C5C"], nose: ["#0F0A0A", "#0F0A0A"] } },
+  Siyah: { poses: posesFor(poseFor(false)), tail: 7.6, lock: { fur: "#5A5A5A", ink: "#FFFFFF", mark: "#8C8C8C" }, colors: { edge: ["#08080B", "#DDDEE8"], face: ["#F2F2F6", "#F2F2F6"], eye: ["#E6E062", "#E6E062"], fur: ["#1C1C21", "#17171C"], dark: ["#3C3C46", "#3A3A44"], cream: ["#2B2B33", "#282830"], pink: ["#7E5A62", "#75535B"], nose: ["#08080B", "#08080B"] } },
 };
 const coatOf = ctx => COATS[settingsOf(ctx).option] ?? COATS.Turuncu;
 const colorsOf = (coat, night) => ({ ...(night ? MOON : SUN), ...Object.fromEntries(Object.entries(coat.colors).map(([k, [light, dark]]) => [k, night ? dark : both(light, dark)])) });
@@ -129,7 +129,7 @@ const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const 
 widget = {
   layout: 2,
   initialState: {},
-  settings: { text: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Kedi rengi", type: "list", choices: Object.keys(COATS), default: "Turuncu" }, enabled: { title: "30 dk'da bir yeni poz", type: "toggle", default: false } },
+  settings: { text: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Renk", type: "list", choices: Object.keys(COATS), default: "Turuncu" }, enabled: { title: "30 dk'da bir yeni poz", type: "toggle", default: false } },
   refreshMinutes: 240,
   timeline(ctx) { const first = Math.floor(ctx.now / HALF) + 1; return Array.from({ length: 24 }, (_, i) => ({ at: (first + i) * HALF, state: {} })); },
   render(ctx) {

@@ -17,22 +17,32 @@ const FACES = {
   open: ["", eyes(0.155), eyes(0.12), eyes(0.04, 0.1), eyes(0.03, 0.03, 0.045, -0.06), eyes(0.11)],
   wide: ["", eyes(0.19), eyes(0.155), eyes(0.085, 0.12), eyes(0.04, 0.04, 0.05, -0.06), eyes(0.15)],
   shut: [SHUT + "M.64 .12Q.48 .28,.32 .12"], happy: ["M-.64 .2Q-.48 .02,-.32 .2M.64 .2Q.48 .02,.32 .2"],
+  bored: ["M-.66 .1L-.3 .1M.66 .1L.3 .1"],
   one: [SHUT, dot(0.48, 0.13, 0.155, 0.17), dot(0.48, 0.13, 0.12, 0.135), dot(0.48, 0.13, 0.04, 0.1), dot(0.525, 0.07, 0.03), dot(0.48, 0.13, 0.11, 0.13)],
 };
+const GLASSES = dot(-0.48, 0.13, 0.3, 0.27) + dot(0.48, 0.13, 0.3, 0.27) + "M-.18 .08Q0 0,.18 .08", BAND = "M-.96 -.34C-.5 -.5,.5 -.5,.96 -.34L.99 -.12C.5 -.28,-.5 -.28,-.99 -.12Z";
 const INNER = "M-.82 -.8L-.78 -.46L-.52 -.64ZM.82 -.8L.78 -.46L.52 -.64Z", BLUSH = dot(-0.7, 0.36, 0.13, 0.08) + dot(0.7, 0.36, 0.13, 0.08);
-const poseFor = long => (x, y, r, look, { body = "", rest = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "" }) => {
+const poseFor = long => (x, y, r, look, { body = "", rest = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "", accent = "", blue = "", glasses = false, band = false }) => {
   const turn = look ? t => t : flip, head = turn(long ? MANE : FLUFFY), plain = turn(long ? PLAIN_NICK : PLAIN), on = t => t && put(t, x, y, r), d = t => t && toPath(t);
-  const [lines = "", rim = "", iris = "", pupil = "", light = "", simple = ""] = FACES[look] ?? [], face = look ? on(lines + MOUTH) : "", hair = look ? on(WHISKERS) : "", nose = look ? on(dot(0, 0.33, 0.09, 0.06)) : "";
+  const [lines = "", rim = "", iris = "", pupil = "", light = "", simple = ""] = FACES[look] ?? [], face = look ? on(lines + MOUTH + (glasses ? GLASSES : "")) : "", hair = look ? on(WHISKERS) : "", nose = look ? on(dot(0, 0.33, 0.09, 0.06)) : "";
   return {
-    front, prop: d(prop), tail: d(tail), tip: d(tip), fur: d(body + on(head)), cream: d(cream + (look ? on(dot(0, 0.44, 0.33, 0.24) + (long ? INNER : "")) : "")), marks: d(stripes + on(long ? TABBY : STRIPES)), pink: look && d(on(BLUSH + (long ? "" : INNER)) + nose),
-    line: d(body + on(head) + rest + hair), face: d(face), rim: d(on(rim)), iris: d(on(iris)), pupil: d(on(pupil)), light: d(on(light)),
-    lock: d(body + on(plain) + rest + tail + hair + face), lockDots: d(on(simple) + nose),
+    front, accent: d(accent), prop: d(prop), blue: d(blue), band: d(band && on(BAND)), tail: d(tail), tip: d(tip), fur: d(body + on(head)), cream: d(cream + (look ? on(dot(0, 0.44, 0.33, 0.24) + (long ? INNER : "")) : "")), marks: d(stripes + on(long ? TABBY : STRIPES)), pink: look && d(on(BLUSH + (long ? "" : INNER)) + nose),
+    line: d(body + on(head) + rest + hair + (band ? on(BAND) : "")), face: d(face), rim: d(on(rim)), iris: d(on(iris)), pupil: d(on(pupil)), light: d(on(light)),
+    lock: d(body + on(plain) + rest + tail + hair + face + (band ? on(BAND) : "")), lockDots: d(on(simple) + nose),
   };
 };
 const CURL = { body: "M49 42C59 28,92 30,93 57C94 71,85 76,70 76L27 76C17 76,14 70,18 65", tail: "M89 63C84 74,66 65,49 71", tip: "M57 69.5C54 69.5,51 70,49 71", front: true, stripes: "M61 37L64 47M71 34L73 45M81 37L80 47M88 47L84 53" };
 const BOX = "M14 46L86 46L80 76L20 76Z", BOWL = "M69 65L97 65L93 76L73 76Z", PANE = "M12 67L12 5L88 5L88 67Z";
 const SIDES = "M31 57L36 59M30.5 64L35.5 65.5M64 57L59 59M65 64L60 65.5", BIB = "M38 50C36 60,42 66,47 66C52 66,58 60,56 50Z", CHEST = "M41 53L44 57L47 53.5L50 57L53 53";
+const CAR = "M5 64L5 53C5 46,12 44,26 43L88 43C94 43,96 47,96 54L96 64Z", WHEELS = dot(26, 66, 8.5) + dot(76, 66, 8.5);
+const FRONT = "M12 46L70 46C76 46,79 51,79 57L79 68L3 68L3 57C3 51,6 46,12 46Z", SCREEN = "M20 46L25 11C26 8,28 7,31 7L51 7C54 7,56 8,57 11L62 46Z", LAMPS = dot(14, 57, 4.5) + dot(68, 57, 4.5);
+const LID = "M28 47L72 47L72 73L28 73Z", BASE = "M20 73L80 73L77 77L23 77Z", CUP = "M85 62L95 62L94 76L86 76Z", GLASS = "M73 45L93 45L90 76L76 76Z";
 const posesFor = pose => ({
+  drive: pose(58, 27, 18, "open", { rest: CAR + WHEELS + dot(26, 66, 2.5) + dot(76, 66, 2.5) + "M27 43L37 22M50 43L50 60M56 49L62 49M84 14L96 14M86 23L99 23M85 32L97 32", accent: CAR, prop: WHEELS }),
+  traffic: pose(41, 29, 16, "bored", { rest: FRONT + SCREEN + LAMPS + "M31 56L51 56M31 62L51 62M10 68L10 76L22 76L22 68M60 68L60 76L72 76L72 68M84 6L98 6L98 42L84 42ZM91 42L91 76" + dot(91, 13, 3.6) + dot(91, 24, 3.6) + dot(91, 35, 3.6), accent: FRONT + dot(91, 13, 3.6), prop: SCREEN + LAMPS }),
+  laptop: pose(50, 26, 20, "open", { body: "M36 38C31 40,28 43,27 47L73 47C72 43,69 40,64 38", rest: LID + BASE + CUP + "M95 65C100 65,100 72,94.5 72M88 57Q90 54,88 51M92 57Q94 54,92 51" + dot(50, 62, 4, 3) + dot(45.5, 57.5, 1.3) + dot(50, 55.8, 1.3) + dot(54.5, 57.5, 1.3), prop: LID + BASE + CUP, glasses: true }),
+  water: pose(38, 30, 22, "happy", { body: "M25 45C17 56,17 76,27 76L51 76C61 76,60 55,51 45", rest: "M33 76L33 67M44 76L44 67" + GLASS + "M74 54L92 54M84 66L78 38L46 40", prop: GLASS, blue: "M74 54L92 54L90 76L76 76Z", tail: "M24 72C8 75,4 64,10 57", tip: "M7 63.5C7.5 61,8.5 59,10 57", stripes: put(SIDES, -8.5, 0, 1), cream: put(BIB, -9, 0, 1) }),
+  run: pose(28, 33, 18, "open", { body: "M42 27C54 27,70 28,79 35C85 40,85 46,83 50L95 63C98 67,93 72,89 69L71 56C62 58,54 58,47 56L32 71C28 75,22 71,25 66L36 48", rest: "M90 47L99 47M56 67L72 67M64 75L84 75M6 75L16 75", tail: "M80 38C88 36,92 28,97 20", tip: "M93.5 27C95 25,96 22.5,97 20", stripes: "M56 30L58 40M65 31L67 42M74 34.5L74 45", cream: dot(28, 69, 3.5, 2.8) + dot(92, 67, 3.2, 2.8), band: true }),
   sleep: pose(32, 52, 20, "shut", { ...CURL, rest: "M58 15L65 15L58 23L65 23M72 4L77 4L72 10L77 10" }),
   awake: pose(32, 52, 20, "one", CURL),
   stretch: pose(26, 45, 18, "happy", { body: "M43 41C56 46,62 26,77 26C89 26,92 38,91 50L91 71C91 78,80 78,80 71L78 57C66 57,60 76,46 76L11 76C4 76,4 67,11 67L34 67", tail: "M85 31C92 21,83 14,91 6", tip: "M87.5 11C88.5 9,90 7.5,91 6", stripes: "M63 35L66 44M71 29.5L73 40M80 29L80 39M89 43L83 45", cream: dot(11, 71.5, 4.5, 3.4) + dot(85.5, 73, 4, 2.6) }),
@@ -44,15 +54,22 @@ const posesFor = pose => ({
   sit: pose(47, 30, 22, "open", { body: "M34 45C26 56,26 76,36 76L60 76C70 76,69 55,60 45", rest: "M42 76L42 67M53 76L53 67" + CHEST, tail: "M66 72C84 76,91 64,83 57", tip: "M87 64C87 61,85.5 59,83 57", stripes: SIDES, cream: BIB }),
 });
 // Günün planı: başlangıç saati, poz, ne yaptığı, lafları
+// "up": gece buçuklarda tek gözle. "off": hafta sonu ne yaptığı ve lafları
 const DAY = [
   { h: 0, pose: "sleep", does: "uyuyor", says: ["Şşş. Rüyamda ton balığı var.", "Beş dakika daha.", "Yanına kıvrıldım.", "Uyuyorum. Sen de uyu."], up: ["Sen niye ayaktasın?", "Telefonu bırak, yat.", "Gel, biraz uyuyalım.", "Bu saatte mama mı var?"] },
-  { h: 5, pose: "hungry", does: "kahvaltı bekliyor", says: ["Kalk. Kap boş.", "Alarmın benim. Miyav.", "Kap boş. Ben üzgün.", "Erken kalkan mama verir."] },
-  { h: 7, pose: "stretch", does: "geriniyor", says: ["Önce esne, sonra dünya.", "Günaydın. Çok yoruldum.", "Sporu yaptım. Yatıyorum.", "Bugün güzel geçecek."] },
-  { h: 9, pose: "window", does: "camda nöbette", says: ["O güvercin bana baktı.", "Kuşlarla toplantım var.", "Mahalle bana emanet.", "Karşı kedi yine orada."] },
+  { h: 6, pose: "stretch", does: "yeni uyandı", says: ["Önce esne, sonra dünya.", "Günaydın. Çok yoruldum.", "Kalktım. Sayılır.", "Bugün güzel geçecek."] },
+  { h: 7, pose: "hungry", does: "kahvaltı bekliyor", says: ["Kalk. Kap boş.", "Alarmın benim. Miyav.", "Kap boş. Ben üzgün.", "Erken kalkan mama verir."] },
+  { h: 8, pose: "drive", does: "işe gidiyor", says: ["Kemerini tak. Çıktık.", "Sağa sinyal, sola miyav.", "Radyoyu ben seçerim.", "Ehliyetim var. Galiba."], off: { does: "gezmeye çıktı", says: ["Hafta sonu gezmesi!", "Nereye? Fark etmez.", "Camı aç, rüzgâr gelsin.", "Yol uzun, mama bol."] } },
+  { h: 9, pose: "laptop", does: "laptopta çalışıyor", says: ["Klavye sıcak. Çalışıyorum.", "Toplantım var. Sessiz ol.", "Bu mail bir fare değilmiş.", "Kaydet. Kaydet. Miyav."], off: { does: "film izliyor", says: ["Bugün iş yok, film var.", "Başrol kedi olmalıydı.", "Mısır yok mu? Mama?", "Bir film daha."] } },
+  { h: 10, pose: "window", does: "camda nöbette", says: ["O güvercin bana baktı.", "Kuşlarla toplantım var.", "Mahalle bana emanet.", "Karşı kedi yine orada."] },
+  { h: 11, pose: "water", does: "su molasında", says: ["Su içtin mi? Ben içtim.", "Bir bardak da sana.", "Bardağı itmedim bu sefer.", "Su iç, tüyün parlasın."] },
   { h: 12, pose: "hungry", does: "öğle maması ister", says: ["Öğle arası. Mama arası.", "Ne yiyorsun? Bana da.", "Bir lokma paylaşsak?", "Ellerini yıka, yiyelim."] },
   { h: 13, pose: "full", does: "karnı tok, mutlu", says: ["Karnım doydu. Mutluyum.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "En iyi mama buydu."] },
-  { h: 14, pose: "loaf", does: "somun ekmek oldu", says: ["Şu an somun ekmeğim.", "Mola ver. Beni sev.", "Bugünlük bu kadar iş yeter.", "Güneş nereye, ben oraya.", "Dolabın tepesi benim."] },
-  { h: 17, pose: "box", does: "kutuda", says: ["Kargo geldi: ben.", "Kutu benim. İçi de benim.", "Hoş geldin. Özledim.", "Sığıyorsam otururum."] },
+  { h: 14, pose: "loaf", does: "somun ekmek oldu", says: ["Şu an somun ekmeğim.", "Mola ver. Beni sev.", "Güneş nereye, ben oraya.", "Dolabın tepesi benim."] },
+  { h: 15, pose: "laptop", does: "laptopta çalışıyor", says: ["Son bir satır daha.", "Kahve bitti. Panik yok.", "Kuyruğum enter'a bastı.", "Az kaldı, dayan."], off: { does: "oyun oynuyor", says: ["Fareyi yakaladım!", "Bir el daha.", "Bu oyunda balık yok.", "Kazandım. Ödül mama."] } },
+  { h: 16, pose: "box", does: "kutuda", says: ["Kargo geldi: ben.", "Kutu benim. İçi de benim.", "Sığıyorsam otururum.", "Beni burada bulamazlar."] },
+  { h: 17, pose: "traffic", does: "trafikte bekliyor", says: ["Yeşil yandı. Hadi!", "Korna yok, miyav var.", "Yürüsek varmıştık.", "Mama soğuyor, ilerle."], off: { does: "dönüş trafiğinde", says: ["Herkes mi gezmiş?", "Dönüş yolu hep uzun.", "Kırmızı hiç bitmiyor.", "Az kaldı. Dedi biri."] } },
+  { h: 18, pose: "run", does: "koşuyor", says: ["Beş tur daha!", "Koş! Neden? Bilmem.", "Nefes al. Mırla. Koş.", "Koridor rekoru benim."] },
   { h: 19, pose: "hungry", does: "akşam maması ister", says: ["Akşam yemeği. Hemen.", "Hiç yemedim. Yemin ederim.", "Kap yarı dolu değil, boş.", "Miyav. Lütfen."] },
   { h: 20, pose: "full", does: "karnı tok, mırlıyor", says: ["Karnım tok, sırtım pek.", "Mırrr. Teşekkürler.", "Şimdi biraz mırlayayım.", "Eline sağlık."] },
   { h: 21, pose: "sit", does: "seni izliyor", says: ["Bir bölüm daha. Buradayım.", "Kucağın boş mu?", "Bardağı ittim. Pardon.", "Bugün iyi iş çıkardın."] },
@@ -61,19 +78,19 @@ const DAY = [
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const HALF = 1800000;
 // Ayar açıksa buçuklarda araya giren hâller: gündüz ve akşam. Şimdiki ya da sıradaki poz tekrar etmez.
-const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box"] : ["loaf", "box", "sit"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
+const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box", "water", "run"] : ["loaf", "box", "water"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
 const nowIn = (ms, lively) => {
   const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
-  const part = lively && turn % 2 && !own.up ? between(h, i, day + h) : own, list = part.up && turn % 2 ? part.up : part.says;
+  const plan = lively && turn % 2 && !own.up ? between(h, i, day + h) : own, part = plan.off && (week === 6 || !week) ? { ...plan, ...plan.off } : plan, list = part.up && turn % 2 ? part.up : part.says;
   let says = list[(day + Math.floor(turn / (part.up ? 2 : 1))) % list.length];
   if (turn % 2 === 0) {
     if (date === 1231 && h >= 19) says = "Yeni yıl, aynı kap.";
-    else if (date === 101 && h < 12) says = "Yılın ilk uykusu benim.";
-    else if (week === 1 && h === 7) says = "Pazartesi mi? Geri yat.";
-    else if (week === 5 && h === 17) says = "Cuma mı? Bana her gün cuma.";
+    else if (date === 101 && h < 6) says = "Yılın ilk uykusu benim.";
+    else if (week === 1 && h === 6) says = "Pazartesi mi? Geri yat.";
+    else if (week === 5 && h === 17) says = "Cuma trafiği. Ama cuma!";
     else if ((week === 6 || !week) && h === 7) says = "Hafta sonu yok. Mama var.";
   }
-  return { i, part, says, pose: list === part.up ? "awake" : part.pose, does: list === part.up ? "tek gözü açık" : part.does, night: h < 5 || h >= 21 };
+  return { i, part, says, pose: list === part.up ? "awake" : part.pose, weekend: week === 6 || !week, does: list === part.up ? "tek gözü açık" : part.does, night: h < 6 || h >= 21 };
 };
 const both = (light, dark) => ({ light, dark });
 // Zemin: açık mod, koyu mod ve gece ayrı.
@@ -90,10 +107,10 @@ const cat = (now, width, coat, c) => {
   const p = coat.poses[now.pose], height = width * 0.8, u = width / 100, fill = (d, color) => d && Path({ d, fill: color, width, height }), line = (d, color, w) => d && Path({ d, stroke: color, lineWidth: w * u, lineCap: "round", width, height }), box = { width, height, label: "Kedi " + now.does };
   if (!c) return ZStack(box, fill(p.fur, "#FFFFFF" + coat.lock), line(p.marks, "#FFFFFF99", 2.2), line(p.lock, "white", 2.8), fill(p.lockDots, "white"));
   const tail = [line(p.tail, c.edge, coat.tail), line(p.tail, c.fur, coat.tail - 3.8), line(p.tip, c.cream, coat.tail - 3.8)];
-  return ZStack(box, fill(p.prop, c.prop), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), line(p.marks, c.dark, 2.4), fill(p.pink, c.pink), line(p.line, c.edge, 2), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"));
+  return ZStack(box, fill(p.accent, "#E2574C"), fill(p.prop, c.prop), fill(p.blue, "#7CC4E8"), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), line(p.marks, c.dark, 2.4), fill(p.band, "#E2574C"), fill(p.pink, c.pink), line(p.line, c.edge, 2), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"));
 };
 const time = h => String(h).padStart(2, "0") + ".00";
-const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : p.does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
+const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : (now.weekend && p.off || p).does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
 widget = {
   layout: 2,
   initialState: {},

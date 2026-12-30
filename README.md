@@ -37,7 +37,7 @@ Gerekenler: iOS 26.4 veya üstü, güncel Claude uygulaması ve widget yapabilen
 
 Widget'a basılı tutup **Araç Takımını Düzenle**'ye dokun:
 
-- **Rengi:** Turuncu, Siyah, Gri, Beyaz ya da Kahverengi.
+- **Rengi:** Turuncu (uzun tüylü, kehribar gözlü) ya da Siyah (kısa tüylü, sarı gözlü).
 - **Adı:** orta ve daha büyük boylarda görünür.
 
 Kilit ekranında iOS bütün widget'ları saatin rengine boyar. Orada kedinin rengi değil, gövdesinin açıklığı değişir.
@@ -45,7 +45,7 @@ Kilit ekranında iOS bütün widget'ları saatin rengine boyar. Orada kedinin re
 ## Kendine göre değiştir
 
 - **Laflar ve saatler:** `widget.js` içindeki `DAY` listesi.
-- **Pozlar:** `POSES`. Her çizim 100x80'lik bir kutuda.
+- **Pozlar:** `posesFor`. Her çizim 100x80'lik bir kutuda.
 - **Renkler:** açık ve koyu mod `SUN`, gece `MOON`, kedinin renkleri `COATS`.
 
 Kilit ekranı tek renk olduğu için orada daha sade, ayrı bir çizim kullanılıyor. Widget internete bağlanmaz, konum ya da kişisel veri okumaz.

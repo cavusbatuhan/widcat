@@ -4,66 +4,58 @@
 
 I had an empty spot on my iPhone lock screen, so now a cat lives there.
 
-It gets up at 6, drives to work, pretends to be busy on a laptop, gets stuck in traffic, goes for a run and is asleep by 11. Every five minutes it says something new. Sometimes it asks whether you've had any water. Sometimes it just wants to know why you're looking at your phone again.
+It gets up at 6, drives to work and pretends to be busy on a laptop. By 11 pm it's asleep. Every five minutes it says something new. It might ask if you've had any water, or why you're looking at your phone again.
 
 The cat only speaks Turkish for now.
 
 ![The cat in all its poses, in orange and black, plus the simpler lock screen drawings](preview.svg)
 
-## What it does all day
+## A normal day
 
-| Time | Weekdays | Weekends |
-| --- | --- | --- |
-| 06:00 | Wakes up and stretches | Same |
-| 07:00 | Waits for breakfast | Same |
-| 08:00 | Drives to work | Goes for a drive |
-| 09:00 | Works on the laptop | Watches a movie |
-| 10:00 | Keeps an eye on the birds | Same |
-| 11:00 | Has a glass of water | Same |
-| 12:00 | Wants lunch | Same |
-| 13:00 | Is full and happy | Same |
-| 14:00 | Turns into a loaf | Same |
-| 15:00 | Back on the laptop | Plays games |
-| 16:00 | Sits in a box | Same |
-| 17:00 | Stuck in traffic | Stuck in traffic, coming back |
-| 18:00 | Goes for a run | Same |
-| 19:00 | Wants dinner | Same |
-| 20:00 | Is full again | Same |
-| 21:00 | Watches you | Same |
-| 23:00 | Sleeps, mostly | Same |
+| Time | What the cat is doing |
+| --- | --- |
+| 06:00 | Waking up, stretching |
+| 07:00 | Waiting for breakfast |
+| 08:00 | Driving to work |
+| 09:00 | On the laptop |
+| 10:00 | Watching birds from the window |
+| 11:00 | Having some water |
+| 12:00 | Asking for lunch |
+| 13:00 | Full |
+| 14:00 | Being a loaf |
+| 15:00 | Back on the laptop |
+| 16:00 | In a box |
+| 17:00 | Stuck in traffic |
+| 18:00 | Out for a run |
+| 19:00 | Asking for dinner |
+| 20:00 | Full again |
+| 21:00 | Watching you |
+| 23:00 | Asleep |
 
-There are a bit over 350 lines in there. Now and then it asks a question and answers it five minutes later, or tells a short story over half an hour. If you check your phone at 3 am, it may open one eye and ask what you're doing up.
+It doesn't work weekends. The laptop is for movies and games then, and the car is for going out. The traffic is the same.
+
+There are about 350 lines in there. Some are questions it answers itself five minutes later, and a few are short stories that take half an hour to finish. If you pick up your phone at 3 am it may open one eye and ask what you're doing up.
 
 ## Putting it on your phone
 
-You need an iPhone with iOS 26.4 or later, the current Claude app, and a Claude plan that includes widgets.
+You need iOS 26.4 or later, the current Claude app and a Claude plan that includes widgets.
 
 1. Download `widget.js` and `widget.json`.
-2. Start a new chat in Claude, attach both files and write: "Set this up as my iPhone widget. Use the code as it is and don't change the design."
-3. Touch and hold your lock screen, tap **Customize**, add **Widgets** from Claude, then pick Ev Kedisi.
+2. Start a new chat in Claude, attach both files and write "Set this up as my iPhone widget. Use the code as it is and don't change the design."
+3. Hold down on your lock screen, tap Customize, add Widgets from Claude and pick Ev Kedisi.
 
-It works on the home screen too, where you get the cat in color.
+You can put it on the home screen too. That's where you get the cat in color.
 
-## Settings
+## Changing the cat
 
-Touch and hold the widget on your home screen and tap **Edit Widget**. The Claude app picks the row names, so they're a little vague:
+Hold down on the home screen widget and tap Edit Widget. The row names there come from the Claude app and I can't change them, so here's what they do. Text is the cat's name, which shows up on the medium size and larger. Option is the color: `Turuncu` is a fluffy orange cat and `Siyah` is a skinny black one with a collar. If you turn on Enabled, the cat changes pose every half hour and doesn't stick to the schedule above.
 
-- **Text** is the cat's name. You'll see it on the medium and larger sizes.
-- **Option** is the coat. `Turuncu` is the fluffy orange one, `Siyah` is the slim black one with a collar.
-- **Enabled** makes the cat change pose every half hour. When it's off, the cat sticks to the schedule above.
+On the lock screen iOS paints everything in the color of your clock, so orange and black just come out as a lighter and a darker cat.
 
-iOS tints everything on the lock screen to match your clock, so the coat color won't show there. The orange cat looks light and the black one looks darker.
+If you want it to say your own things, add them to the `OWN` list in `widget.js`. You'll see one about every hour during the day. Keep them under 30 characters or so, the lock screen doesn't fit much more. The rest of what it says is in `DAY`, `CHAT`, `DUOS` and `STORIES`. Translate those and you've got a cat that speaks your language.
 
-## Making it yours
+The drawings are in the same file, under `posesFor`, and the colors are in `COATS`.
 
-Everything is in `widget.js`.
+It never goes online and doesn't read your location or anything personal.
 
-To add your own lines, put them in `OWN`. They come up about once an hour during the day. Around 30 characters is as much as the lock screen can fit. The schedule and the built-in lines are in `DAY`, `CHAT`, `DUOS` and `STORIES`, and that's also where to start if you'd like to teach the cat another language.
-
-The drawings are in `posesFor`, and the colors are in `COATS`, `SUN` and `MOON`.
-
-The widget doesn't go online, and it doesn't read your location or any personal data.
-
-## Credits
-
-The idea is mine ([cavusbatuhan](https://github.com/cavusbatuhan)). I made the drawings and the code together with Claude.
+I came up with the cat and made it together with Claude.

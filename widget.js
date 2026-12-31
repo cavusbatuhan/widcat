@@ -1,7 +1,8 @@
-// Widcat: poz günün saatinden, laf beş dakikada bir değişir. Çizimler 100x80'lik kutuda, "x y,x y" çiftleriyle yazılır.
+// Widcat. The hour picks the pose, and there is a new line every five minutes.
+// Drawings live in a 100x80 box and are written as "x y,x y" pairs.
 const toPath = s => s.match(/[MLCQZ][^MLCQZ]*/g).map(c => [c[0], ...c.slice(1).split(/[ ,]+/).filter(Boolean).map((v, i) => Math.round(v / (i % 2 ? 80 : 100) * 1000) / 1000)]);
 const put = (s, x, y, r) => s.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => (x + a * r).toFixed(1) + " " + (y + b * r).toFixed(1));
-// Kafa: MANE uzun tüylü turuncu, SLEEK kısa ve ince tüylü siyah, PLAIN_NICK turuncunun kilit ekranındaki sade hâli.
+// Heads. MANE is the fluffy one with a nick in one ear, SLEEK is for a skinny cat, PLAIN and ROUND are short-haired.
 const EAR = "C-1 -.15,-.98 -.6,-.9 -.92C-.87 -1.04,-.76 -1.05,-.67 -.97L-.38 -.7", EAR2 = "L.67 -.97C.76 -1.05,.87 -1.04,.9 -.92C.98 -.6,1 -.15,1 .12";
 const PLAIN = "M-1 .12" + EAR + "C-.14 -.76,.14 -.76,.38 -.7" + EAR2 + "C1 .6,.55 .8,0 .8C-.55 .8,-1 .6,-1 .12Z";
 const SLEEK = "M-.94 .1C-.95 -.15,-.96 -.55,-.92 -1.1C-.91 -1.21,-.84 -1.23,-.76 -1.13L-.36 -.66C-.14 -.72,.14 -.72,.36 -.66L.76 -1.13C.84 -1.23,.91 -1.21,.92 -1.1C.96 -.55,.95 -.15,.94 .1C.92 .55,.5 .8,0 .82C-.5 .8,-.92 .55,-.94 .1Z";
@@ -9,10 +10,12 @@ const NICK = "L.65 -.96L.72 -.79L.81 -1.03C.88 -1.03,.9 -.96,.91 -.9C.98 -.6,1 -
 const MANE = "M-1 .12" + EAR + "C-.28 -.73,-.22 -.745,-.17 -.75L-.13 -.95L-.03 -.8L.05 -.95L.12 -.78C.22 -.75,.3 -.72,.38 -.7" + NICK + "L1.15 .2L1.02 .3L1.18 .45L1 .5L1.1 .7L.86 .66C.64 .79,.4 .84,0 .84C-.4 .84,-.64 .79,-.86 .66L-1.1 .7L-1 .5L-1.18 .45L-1.02 .3L-1.15 .2Z";
 const PLAIN_NICK = PLAIN.replace(EAR2, NICK), TABBY = "M0 -.64L0 -.32M-.18 -.62L-.14 -.38M.18 -.62L.14 -.38M-.36 -.57L-.29 -.4M.36 -.57L.29 -.4M-.94 -.06L-.72 -.02M.94 -.06L.72 -.02M-.92 .1L-.76 .11M.92 .1L.76 .11";
 const warp = (t, move) => t.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => move(+a, +b).map(v => +v.toFixed(2)).join(" ")), flip = t => warp(t, (a, b) => [-a, b]);
+const MANE_WHOLE = MANE.replace(NICK, EAR2);
+const ROUND = "M-1.03 .12C-1.05 -.2,-1 -.45,-.93 -.7C-.91 -.92,-.84 -.98,-.74 -.92L-.46 -.7C-.2 -.8,.2 -.8,.46 -.7L.74 -.92C.84 -.98,.91 -.92,.93 -.7C1 -.45,1.05 -.2,1.03 .12C1.02 .63,.6 .86,0 .86C-.6 .86,-1.02 .63,-1.03 .12Z";
 const WHISKERS = "M-.84 .22L-1.28 .12M-.82 .4L-1.26 .44M.84 .22L1.28 .12M.82 .4L1.26 .44", TIPS = "M-1.04 .17L-1.3 .11M-1.03 .42L-1.28 .45M1.04 .17L1.3 .11M1.03 .42L1.28 .45", MOUTH = "M-.15 .38Q-.08 .49,0 .39Q.08 .49,.15 .38", SHEEN = "M-.12 -.52L-.06 -.34M.12 -.52L.06 -.34";
 const dot = (x, y, rx, ry = rx) => `M${x - rx} ${y}C${x - rx} ${y - ry * 1.33},${x + rx} ${y - ry * 1.33},${x + rx} ${y}C${x + rx} ${y + ry * 1.33},${x - rx} ${y + ry * 1.33},${x - rx} ${y}Z`;
 const SHUT = "M-.64 .12Q-.48 .28,-.32 .12", eyes = (rx, ry = rx * 1.15, x = 0, y = 0) => dot(x - 0.48, 0.13 + y, rx, ry) + dot(x + 0.48, 0.13 + y, rx, ry);
-// Yüz: [kapalı göz çizgileri, göz çevresi, iris, göz bebeği, ışık, kilit ekranındaki göz]
+// Faces: closed-eye lines, eye rim, iris, pupil, glint, and the plain eye used on the lock screen.
 const FACES = {
   open: ["", eyes(0.155), eyes(0.12), eyes(0.04, 0.1), eyes(0.03, 0.03, 0.045, -0.06), eyes(0.11)],
   wide: ["", eyes(0.19), eyes(0.155), eyes(0.085, 0.12), eyes(0.04, 0.04, 0.05, -0.06), eyes(0.15)],
@@ -23,16 +26,32 @@ const FACES = {
 const GLASSES = dot(-0.48, 0.13, 0.3, 0.27) + dot(0.48, 0.13, 0.3, 0.27) + "M-.18 .08Q0 0,.18 .08", BAND = "M-.96 -.34C-.5 -.5,.5 -.5,.96 -.34L.99 -.12C.5 -.28,-.5 -.28,-.99 -.12Z";
 const COLLAR = "M-.6 .7C-.32 .9,.32 .9,.6 .7L.56 .93C.32 1.12,-.32 1.12,-.56 .93Z", BUCKLE = "M-.17 .86L.17 .86L.17 1.07L-.17 1.07Z";
 const INNER = "M-.82 -.8L-.78 -.46L-.52 -.64ZM.82 -.8L.78 -.46L.52 -.64Z", BLUSH = dot(-0.7, 0.36, 0.13, 0.08) + dot(0.7, 0.36, 0.13, 0.08);
-const poseFor = long => (x, y, r, look, { body = "", rest = "", inner = "", mark = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "", accent = "", blue = "", white = "", black = "", silver = "", glasses = false, band = false, neck = true, slimX = 0, slimY = false }) => {
-  const turn = look ? t => t : flip, head = turn(long ? MANE : SLEEK), plain = turn(long ? PLAIN_NICK : SLEEK), on = t => t && put(t, x, y, r), d = t => t && toPath(t);
-  // Siyah kedi zayıf: oturan pozlar enden, yatan pozlar boydan incelir. Boynu görünüyorsa tasması var.
-  if (!long) { const thin = t => slimX ? warp(t, (a, b) => [slimX + (a - slimX) * 0.8, b]) : slimY ? warp(t, (a, b) => [a, 76 - (76 - b) * 0.86]) : t; body = thin(body); cream = thin(cream); if (slimX) { tail = thin(tail); tip = thin(tip); } }
-  const collar = !long && neck ? on(COLLAR) : "";
+// Judy's patches: a dark ear, a ginger ear with a dark tip, a dark stripe down to the nose and two ginger spots by the mouth.
+const JUDY = {
+  dark: "M-.97 -.3C-.97 -.6,-.93 -.8,-.9 -.92C-.87 -1.04,-.76 -1.05,-.67 -.97L-.38 -.7L-.17 -.75C-.13 -.55,-.28 -.42,-.5 -.4C-.7 -.4,-.85 -.36,-.97 -.3ZM.58 -.89L.67 -.97C.76 -1.05,.87 -1.04,.9 -.92L.93 -.74C.82 -.82,.7 -.87,.58 -.89Z",
+  warm: "M.16 -.77L.38 -.7L.67 -.97C.76 -1.05,.87 -1.04,.9 -.92C.93 -.75,.95 -.55,.97 -.36C.8 -.5,.42 -.48,.16 -.77Z" + dot(-0.9, 0.1, 0.09, 0.2),
+  nose: "M-.03 -.24C.03 -.32,.12 -.2,.14 -.05L.2 .22C.2 .34,.1 .39,0 .39C-.11 .39,-.16 .31,-.13 .22C-.07 .1,-.1 -.12,-.03 -.24Z",
+  spots: dot(0.36, 0.31, 0.13, 0.1) + dot(-0.22, 0.47, 0.1, 0.08),
+};
+// How each cat is built. "wide" and "high" stretch the body, "ears" puts pale fur inside the ears instead of pink.
+const BUILDS = {
+  Max: { head: MANE, plain: PLAIN_NICK, coat: TABBY, stripes: true, ears: true },
+  Zurna: { head: SLEEK, plain: SLEEK, coat: SHEEN, wide: 0.8, high: 0.86, collar: true },
+  Judy: { head: MANE_WHOLE, plain: PLAIN, coat: "", patches: JUDY },
+  Nero: { head: PLAIN, plain: PLAIN, coat: SHEEN, wide: 0.93, high: 0.95 },
+  Keanu: { head: ROUND, plain: ROUND, coat: "", wide: 1.1, high: 1.04 },
+};
+const poseFor = ({ head: outline, plain: simpleOutline, coat, stripes: striped, ears, wide = 1, high = 1, collar: tagged, patches }) => (x, y, r, look, { body = "", rest = "", inner = "", mark = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "", accent = "", blue = "", white = "", black = "", silver = "", glasses = false, band = false, neck = true, slimX = 0, slimY = false }) => {
+  const turn = look ? t => t : flip, head = turn(outline), plain = turn(simpleOutline), on = t => t && put(t, x, y, r), d = t => t && toPath(t);
+  // Sitting poses change in width, lying poses in height. The tail moves along so it stays attached.
+  const fit = t => slimX ? warp(t, (a, b) => [slimX + (a - slimX) * wide, b]) : slimY ? warp(t, (a, b) => [a, 76 - (76 - b) * high]) : t;
+  body = fit(body); cream = fit(cream); if (slimX) { tail = fit(tail); tip = fit(tip); }
+  const collar = tagged && neck ? on(COLLAR) : "";
   const [lines = "", rim = "", iris = "", pupil = "", light = "", simple = ""] = FACES[look] ?? [], face = look ? on(lines + MOUTH + (glasses ? GLASSES : "")) : "", hair = look ? on(WHISKERS) : "", nose = look ? on(dot(0, 0.33, 0.09, 0.06)) : "";
   return {
-    front, mark: d(mark), accent: d(accent), prop: d(prop), blue: d(blue), white: d(white), black: d(black), silver: d(silver), collar: d(collar), buckle: d(collar && look && on(BUCKLE)), nose: d(nose), band: d(band && on(BAND)), tail: d(tail), tip: d(tip), fur: d(body + on(head)), cream: d(cream + (look ? on(dot(0, 0.44, 0.33, 0.24) + (long ? INNER : "")) : "")), marks: d(long ? stripes + on(TABBY) : on(SHEEN)), pink: look && d(on(BLUSH + (long ? "" : INNER))),
+    front, mark: d(mark), accent: d(accent), prop: d(prop), blue: d(blue), white: d(white), black: d(black), silver: d(silver), collar: d(collar), buckle: d(collar && look && on(BUCKLE)), nose: d(nose), patchDark: patches && d(put(turn(patches.dark), x, y, r) + (look ? on(patches.nose) : "")), patchWarm: patches && d(put(turn(patches.warm), x, y, r) + (look ? on(patches.spots) : "")), band: d(band && on(BAND)), tail: d(tail), tip: d(tip), fur: d(body + on(head)), cream: d(cream + (look ? on(dot(0, 0.44, 0.33, 0.24) + (ears ? INNER : "")) : "")), marks: d((striped ? stripes : "") + on(coat)), pink: look && d(on(BLUSH + (ears ? "" : INNER))),
     line: d(body + on(head) + rest + inner + hair + (band ? on(BAND) : "")), face: d(face), rim: d(on(rim)), iris: d(on(iris)), pupil: d(on(pupil)), light: d(on(light)),
-// Kilit ekranı: arkadaki eşyalar, dolu gövde, gövdenin içindeki çizgiler ve dışarı taşan bıyıklar
+    // Lock screen: things behind the cat, the solid body, lines inside it, and whiskers that stick out.
     outer: d(rest + mark), shape: d(body + on(plain)), inside: d(inner + face + (band ? on(BAND) : "")), tips: look && d(on(TIPS)),
     lockDots: d(on(simple) + nose),
   };
@@ -40,7 +59,7 @@ const poseFor = long => (x, y, r, look, { body = "", rest = "", inner = "", mark
 const CURL = { slimY: true, body: "M49 42C59 28,92 30,93 57C94 71,85 76,70 76L27 76C17 76,14 70,18 65", tail: "M89 63C84 74,66 65,49 71", tip: "M57 69.5C54 69.5,51 70,49 71", front: true, stripes: "M61 37L64 47M71 34L73 45M81 37L80 47M88 47L84 53" };
 const BOX = "M14 46L86 46L80 76L20 76Z", BOWL = "M69 65L97 65L93 76L73 76Z", PANE = "M12 67L12 5L88 5L88 67Z";
 const SIDES = "M31 57L36 59M30.5 64L35.5 65.5M64 57L59 59M65 64L60 65.5", BIB = "M38 50C36 60,42 66,47 66C52 66,58 60,56 50Z", CHEST = "M41 53L44 57L47 53.5L50 57L53 53";
-// Araba: beyaz gövde, siyah tavan. Yandan ve önden.
+// The car, from the side and from the front. White with a black roof.
 const CAR = "M3 64L2.5 54C2.5 48,6 45.5,12 44L26 41L94 41C96.5 45,97.5 49,97.5 54L97 64Z", ROOF = "M26 41L40 11C42 7,46 5,51 5L79 5C85 5,88 7,90 12L95 41Z", GLASS_F = "M33 40L45 14C46 12,47 11,50 11L72 11L72 40Z", GLASS_R = "M76 40L76 11L81 11C84 11,85.5 12,86.5 15L91 40Z";
 const TYRES = dot(23, 66, 9) + dot(78, 66, 9), RIMS = dot(23, 66, 5.8) + dot(78, 66, 5.8), LIGHT = "M4 50C8 47.5,13 47,18 47.5L14 51.5L4 53.5Z", TAIL = "M92.5 44L96 44.5L97.3 53L93 51Z", GRILLE = "M2.8 57L10 57L12 63.5L3 63.5Z";
 const FRONT = "M8 46L74 46C78 48,80 52,80 57L80 68L2 68L2 57C2 52,4 48,8 46Z", CAB = "M11 46L20 9C21 5,24 3,29 3L53 3C58 3,61 5,62 9L71 46Z", SCREEN = "M17 45L24.5 11C25 9,26 8,28 8L54 8C56 8,57 9,57.5 11L65 45Z";
@@ -63,8 +82,8 @@ const posesFor = pose => ({
   box: pose(50, 29, 22, "open", { neck: false, rest: BOX + "M14 46L5 57M86 46L95 57M33 46C33 54,43 54,43 46M57 46C57 54,67 54,67 46M50 71C46 67,44.5 65.5,44.5 63C44.5 60.5,48.5 60,50 63C51.5 60,55.5 60.5,55.5 63C55.5 65.5,54 67,50 71Z", prop: BOX }),
   sit: pose(47, 30, 22, "open", { slimX: 47, body: "M34 45C26 56,26 76,36 76L60 76C70 76,69 55,60 45", inner: "M42 76L42 67M53 76L53 67" + CHEST, tail: "M66 72C84 76,91 64,83 57", tip: "M87 64C87 61,85.5 59,83 57", stripes: SIDES, cream: BIB }),
 });
-// Günün planı: başlangıç saati, poz, ne yaptığı, lafları
-// "up": gece buçuklarda tek gözle. "off": hafta sonu ne yaptığı ve lafları
+// The cat's day: start hour, pose, what it's doing and what it says.
+// "up" is for the half hours when it sleeps with one eye open. "off" replaces work on weekends.
 const DAY = [
   { h: 0, pose: "sleep", does: "uyuyor", says: ["Şşş. Rüyamda balık var.", "Beş dakika daha.", "Yanına kıvrıldım.", "Uyuyorum. Sen de uyu.", "Zzz. Mırrr. Zzz.", "Yorganın yarısı benim.", "Ayaklarını kıpırdatma.", "Rüyada kuş peşindeyim.", "Sessiz ol, uyuyorum.", "Burası tam kedi sıcağı.", "Patim seğirdi. Rüyadan.", "Sabaha çok var."], up: ["Sen niye ayaktasın?", "Telefonu bırak, yat.", "Gel, biraz uyuyalım.", "Bu saatte mama mı var?", "Hâlâ mı? Saat kaç?", "Ekranı kapat, beklerim.", "Uykun mu kaçtı?", "Koyun değil, kedi say.", "Yarın yorgun olacaksın.", "Işık gözüme geliyor.", "Ne okuyorsun bu saatte?", "Sabah konuşsak?"] },
   { h: 6, pose: "stretch", does: "yeni uyandı", says: ["Önce esne, sonra dünya.", "Günaydın. Çok yoruldum.", "Kalktım. Sayılır.", "Bugün güzel geçecek.", "Sen de bir esne.", "Rüyanda beni gördün mü?", "Perdeyi aç, güneş gelsin.", "Saçın çok komik."] },
@@ -85,7 +104,7 @@ const DAY = [
   { h: 21, pose: "sit", does: "seni izliyor", says: ["Bir bölüm daha. Buradayım.", "Kucağın boş mu?", "Bardağı ittim. Pardon.", "Bugün iyi iş çıkardın.", "Bugün seni ne güldürdü?", "Yarın ne yapıyoruz?", "Battaniyeyi paylaşalım.", "Seni biraz izledim.", "Diş fırçaladın mı?", "Yavaş yavaş yatalım.", "Kime yazıyorsun?", "Sana iyi ki varsın dedim."] },
   { h: 23, pose: "sleep", does: "uyuyor", says: ["Işığı kapat.", "Yatağın ortası benim.", "İyi geceler. Buradayım.", "Yarın yine oynarız.", "Alarm kurdun mu?", "Bugünlük bu kadar.", "Sağa kay biraz.", "Rüyada buluşuruz."], up: ["Işık hâlâ açık mı?", "Hadi, uyku vakti.", "Bir masal anlat.", "Son bir video mu?", "Telefon da uyusun.", "Gözlerin kapanıyor."] },
 ];
-// Gün içinde araya karışan laflar, bir soru ve 5 dakika sonra gelen cevabı, yarım saat süren küçük hikâyeler
+// Small talk, questions it answers itself five minutes later, and stories that take half an hour.
 const CHAT = ["Yine mi sen?", "Bu kaçıncı bakışın?", "Saate baktın, bana değil.", "Aklında ben mi varım?", "Kim yazdı? Söyle.", "Bildirim yok. Ben varım.", "Beni özledin mi?", "Şu an ne yapıyorsun?", "Bir gülümse bakayım.", "Beni sevdin mi bugün?", "Kilidi açmadan sev.", "Parmağın çok hızlı.", "Kaç dakikadır buradasın?", "Ben buradayım, sen?", "Bana bir şey mi dedin?", "Sırtını dikleştir.", "Derin bir nefes al.", "Pencereyi biraz arala.", "Birini ara, sevinsin.", "Gözlerini dinlendir.", "Şarjın kaç? Benimki yüz.", "Duvar kâğıdın güzelmiş.", "Tüyüm yakışmış mı?", "Sence ben tatlı mıyım?", "Patimi tutar mısın?", "Kuyruğumu gördün mü?", "Dışarıda ne var?", "Hangi şarkı takıldı diline?", "Bugün kime iyilik ettin?", "En son ne zaman güldün?", "Aklından ne geçti?", "Sır tutabilir misin?", "Bir şey itsem mi?", "Masadaki bardak sağlam mı?", "Çorabının teki bende.", "Şunu ben yapmadım.", "Miyav dedim. Duymadın.", "Bana göz kırptın mı?", "Yavaş göz kırp: seviyorum.", "Kulağımın arkası boşta.", "Tarağım nerede?", "Halı kendi kendine kaydı.", "Perdeye ben çıkmadım.", "Telefonun sıcak mı? Oturayım.", "Cebinde mama var mı?", "Tek başına bana gülme.", "Ekranı parlat, iyi çıkayım.", "Beni kime gösterdin?", "Az önce de baktın.", "Tamam, bir daha bak."];
 const DUOS = [["Bil bakalım ne kırdım?", "Bardak. Mavi olan."], ["Sence kaç saat uyudum?", "On altı. Az geldi."], ["Sana bir sır vereyim mi?", "Köpekten korkarım. Biraz."], ["Kapıda kim var, bil?", "Kimse. Yine de baktım."], ["En sevdiğim yer neresi?", "Senin oturacağın yer."], ["Terliğin nerede, bil?", "Ben de bilmem. Miyav."], ["Kaç canım kaldı, tahmin et?", "Dokuz. Dikkatliyim."], ["Bir kediyi ne mutlu eder?", "Açılan bir mama kutusu."], ["Sence neden bakıyorum?", "Hiç. Güzelsin diye."], ["Bugün ne öğrendim?", "Kapılar içeri de açılıyor."], ["Beni mi çağırdın?", "Duydum. Gelmedim."], ["Dünyanın merkezi neresi?", "Güneş vuran halı."], ["Bir şey isteyebilir miyim?", "Unuttum. Mama olabilir."], ["Masada ne vardı, hatırla?", "Artık yerde."], ["Sence hangimiz patron?", "Doğru cevap: miyav."], ["Neden koştum az önce?", "Bilsem durmazdım."]];
 const STORIES = {
@@ -101,15 +120,33 @@ const STORIES = {
   run: ["Hazır. Başla!", "Salon geçildi.", "Halı kaydı!", "Duvar. Merhaba duvar.", "Dönüyorum. Çok hızlı!", "Bitti. Su lütfen."],
   sit: ["Bardak masada.", "Ona bakıyorum.", "Sen bana bakıyorsun.", "Bir santim ittim.", "Hayır mı dedin?", "Tamam. Yarın iterim."],
 };
-// Kendi laflarını buraya ekle: gündüzleri saatte bir çıkarlar. Örnek: ["Akşama makarna?", "Seni çok seviyorum."]
+// Put your own lines here. They show up about once an hour during the day.
 const OWN = [];
+// Your birthday as month and day, so 1015 is October 15. Leave it at 0 and the cat won't bring it up.
+const BIRTHDAY = 0;
+// Which cat you start with. Anyone can switch in the widget's settings.
+const DEFAULT_CAT = "Max";
+// Things it says straight to you, plus Fridays, New Year's Eve and Valentine's Day.
+const MORNING = ["Günaydın kanka.", "Günaydın canım.", "Naber kanka?", "Uyandın mı canım?"];
+const TO_YOU = ["Kanka, mama?", "Gel buraya canım.", "Beni sev kanka.", "Canım, kap boş.", "Su içtin mi canım?", "Yoruldun mu kanka?", "Mola ver canım.", "Bugün çok iyisin kanka.", "Kanka, kime bakıyorsun?", "Kanka dedim, mama değil.", "Canım, bardak düştü.", "Kıskandım kanka. Azıcık.", "Biri seni çok seviyor.", "İyi ki varsın kanka.", "Kanka, lülülülü!", "Kanka, duktur yok mu?"];
+const GOODNIGHT = ["İyi geceler canım.", "Uyu artık kanka.", "Rüyanda beni gör canım.", "Üşüme kanka, üstünü ört."];
+// The cockroach meme that was everywhere in Turkey in late 2026. Runs every other day.
+const MEME = ["Lülülülülü!", "Duktur yok mu duktur?", "Ben ampulüm!", "Işık olmadan nasıl çalışacağız?", "Duktur geldi. Bizim kanka.", "Mama yazdı. İyileştim."];
+const FRIDAY = [["Bugün cuma kanka!", "Cuma geldi! Az kaldı.", "Hafta sonuna yaklaştık."], ["Hafta sonuna az kaldı.", "Son birkaç saat, dayan.", "Cuman kutlu olsun canım."], ["Geldik! Hafta sonu!", "Geldik kanka, hafta sonu!", "Bu hafta da bitti. Aferin."]];
+const COUNTDOWN = ["Yılın son saati kanka.", "Dileğini düşün.", "Ben mama diledim.", "Bu yıl da çok iyiydin.", "Bugün uyumak yok!", "Patimi tut canım.", "Yarım saat kaldı!", "Tüylerim kabardı.", "Yirmi dakika kanka.", "Çeyrek kaldı!", "On dakika! Hazır mısın?", "Beş dakika kaldı kanka!"];
+const DATES = {
+  1231: ["Bu akşam yılbaşı kanka!", "Yılın son günü canım.", "Bu yılın en iyisi: sen.", "Yeni yılda da buradayım.", "Dilek tuttun mu kanka?", "Yılbaşı maması var mı?"],
+  101: ["Mutlu yıllar kanka!", "Yeni yılın ilk mırrı sana.", "İyi ki varsın canım.", "Yeni yıl, yeni mama.", "Bu yıl çok güzel olacak.", "Yılın ilk sarılması?"],
+  214: ["Bugün 14 Şubat canım.", "Sevgilin yoksa ben varım.", "Kalbim ve mamam senin.", "Çiçek aldım. Biraz yedim.", "Bugün kendini de sev.", "Bir öpücük? Patime olur."],
+};
+if (BIRTHDAY) DATES[BIRTHDAY] = ["İyi ki doğdun kanka!", "Doğum günün kutlu olsun!", "Pastadan bana da ver.", "Mumları üfle, dilek tut.", "Bugünün yıldızı sensin.", "İyi ki varsın canım."];
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const STEP = 300000;
 const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 16777619) ^ b; h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0; };
-// Listeyi karıştırıp sırayla verir: liste bitmeden aynı laf dönmez.
+// Deals a shuffled list like a deck of cards, so nothing repeats until the deck runs out.
 const deal = (list, n, seed) => { const order = list.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = hash(seed, i) % (i + 1); [order[i], order[j]] = [order[j], order[i]]; } return list[order[n % list.length]]; };
 const inTurn = (list, n) => deal(list, n, Math.floor(n / list.length) + 7);
-// Yarım saat 6 dilimdir. Gündüz: hikâye, soru-cevap ya da o işin lafı ile sohbet sırayla. Gece yalnız uykulu laflar.
+// Half an hour has six slots. In the daytime they hold a story, a question or small talk. At night it only mumbles.
 const sayAt = ({ part, awake, isOff, day, turn, slot, from }) => {
   const list = awake ? part.up : part.says, luck = hash(day, turn) % 5;
   if (part.up) return deal(list, (turn >> 1) * 6 + slot, day * 2 + turn % 2);
@@ -119,7 +156,19 @@ const sayAt = ({ part, awake, isOff, day, turn, slot, from }) => {
   if (slot % 2) return inTurn(CHAT, (day * 48 + turn) * 3 + (slot >> 1));
   return deal(list, Math.abs(turn - from * 2) * 3 + (slot >> 1), day * 24 + part.h);
 };
-// Ayar açıksa buçuklarda araya giren hâller: gündüz ve akşam. Şimdiki ya da sıradaki poz tekrar etmez.
+// Special days and lines for the owner. Returns nothing when the usual line should stay.
+const treatAt = ({ h, turn, slot, day, date, week, part, isOff }) => {
+  const luck = hash(day, turn) % 5, party = DATES[date], n = day * 48 + turn;
+  if (date === 1231 && h === 23) return COUNTDOWN[(turn % 2) * 6 + slot];
+  if (party && !h) return party[slot];
+  if (part.up) return slot === 5 ? inTurn(GOODNIGHT, n) : undefined;
+  if (party) return luck && slot % 2 && !(luck < 3 && slot === 3) ? party[(turn * 3 + (slot >> 1)) % party.length] : undefined;
+  if (day % 2 && turn === 20 + hash(day, 3) % 20) return MEME[slot];
+  if (!luck && !isOff && STORIES[part.pose]) return;
+  if (week === 5 && slot === 1) return FRIDAY[h < 12 ? 0 : h < 17 ? 1 : 2][turn % 3];
+  if (slot === 5 && turn % 2 === 0) return inTurn(h < 9 ? MORNING : TO_YOU, n >> 1);
+};
+// With the half-hour setting on, this picks something else to do at half past. Never the same pose twice in a row.
 const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box", "water", "run"] : ["loaf", "box", "water"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
 const nowIn = (ms, lively) => {
   const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
@@ -133,43 +182,54 @@ const nowIn = (ms, lively) => {
     else if (week === 5 && h === 17) says = "Cuma trafiği. Ama cuma!";
     else if ((week === 6 || !week) && h === 7) says = "Hafta sonu yok. Mama var.";
   }
-  return { i, part, says, pose: list === part.up ? "awake" : part.pose, weekend: week === 6 || !week, weekendNext: week === 5 || week === 6, does: list === part.up ? "tek gözü açık" : part.does, night: h < 6 || h >= 21 };
+  const waiting = date === 1231 && h === 23, party = DATES[date] && date !== 1231 && !h, weekend = week === 6 || !week, weekendNext = week === 5 || week === 6;
+  says = treatAt({ h, turn, slot, day, date, week, part, isOff: plan.off && part !== plan }) ?? says;
+  // It stays up for the countdown and for the first hour of a special day.
+  if (waiting || party) return { i, part, says, pose: waiting ? "sit" : "full", does: waiting ? "yeni yılı bekliyor" : "kutluyor", weekend, weekendNext, night: true };
+  return { i, part, says, pose: list === part.up ? "awake" : part.pose, weekend, weekendNext, does: list === part.up ? "tek gözü açık" : part.does, night: h < 6 || h >= 21 };
 };
 const both = (light, dark) => ({ light, dark });
-// Zemin: açık mod, koyu mod ve gece ayrı.
+// Backgrounds for light mode, dark mode and night.
 const CARS = { white: "#FCFCFA", black: "#24252C", silver: "#D3D8DF" };
 const SUN = { ground: both("#CFE8DF", "#12302A"), ink: both("#2E1C10", "#FFFFFF"), soft: both("#2E1C10CC", "#FFFFFFB3"), prop: both("#FFF6E3", "#2A584E") };
 const MOON = { ground: "#1B2140", ink: "#FFFFFF", soft: "#FFFFFFB3", prop: "#33407A" };
-// Kedi renkleri: her renk [açık mod, koyu mod ve gece]. "lock": kilit ekranındaki gri tonları.
+// The cats. Colors are [light mode, dark mode and night], "lock" holds the grays for the lock screen.
 const COATS = {
-  Turuncu: { poses: posesFor(poseFor(true)), tail: 11.5, lock: { fur: "#FFFFFF", ink: "#000000", mark: "#6E6E6E" }, colors: { edge: ["#4A2410", "#FFE0C2"], face: ["#35180A", "#2A1206"], eye: ["#E9B23A", "#E9B23A"], fur: ["#F09A50", "#DB8238"], dark: ["#BF5F22", "#A34E18"], cream: ["#FBD3A4", "#F5BF88"], pink: ["#F2837C", "#EC776F"], nose: ["#E9756E", "#E0655E"] } },
-  Siyah: { poses: posesFor(poseFor(false)), tail: 7.6, lock: { fur: "#5A5A5A", ink: "#FFFFFF", mark: "#8C8C8C" }, colors: { edge: ["#08080B", "#DDDEE8"], face: ["#F2F2F6", "#F2F2F6"], eye: ["#E6E062", "#E6E062"], fur: ["#1C1C21", "#17171C"], dark: ["#3C3C46", "#3A3A44"], cream: ["#2B2B33", "#282830"], pink: ["#7E5A62", "#75535B"], nose: ["#08080B", "#08080B"] } },
+  Max: { tail: 11.5, lock: { fur: "#FFFFFF", ink: "#000000", mark: "#6E6E6E" }, colors: { edge: ["#4A2410", "#FFE0C2"], face: ["#35180A", "#2A1206"], eye: ["#E9B23A", "#E9B23A"], fur: ["#F09A50", "#DB8238"], dark: ["#BF5F22", "#A34E18"], cream: ["#FBD3A4", "#F5BF88"], pink: ["#F2837C", "#EC776F"], nose: ["#E9756E", "#E0655E"] } },
+  Zurna: { tail: 7.6, lock: { fur: "#5A5A5A", ink: "#FFFFFF", mark: "#8C8C8C" }, colors: { edge: ["#08080B", "#DDDEE8"], face: ["#F2F2F6", "#F2F2F6"], eye: ["#E6E062", "#E6E062"], fur: ["#1C1C21", "#17171C"], dark: ["#3C3C46", "#3A3A44"], cream: ["#2B2B33", "#282830"], pink: ["#7E5A62", "#75535B"], nose: ["#08080B", "#08080B"] } },
+  Judy: { tail: 11.5, lock: { fur: "#FFFFFF", ink: "#000000", mark: "#6E6E6E", dark: "#3C3C3C", warm: "#A0A0A0", tail: "#5A5A5A" }, colors: { edge: ["#4B413B", "#8F857D"], face: ["#2E2723", "#2A2320"], eye: ["#B9C255", "#B9C255"], fur: ["#FFFEFB", "#F4F0EA"], dark: ["#2A2626", "#2A2626"], warm: ["#D99A62", "#CE8D55"], cream: ["#FFFFFF", "#FFFFFF"], pink: ["#F3B7B0", "#EBABA4"], nose: ["#171414", "#171414"], tail: ["#3A3331", "#3A3331"], tip: ["#5A4A42", "#5A4A42"] } },
+  Nero: { tail: 8.6, lock: { fur: "#444444", ink: "#FFFFFF", mark: "#777777" }, colors: { edge: ["#050507", "#C9D3DA"], face: ["#E8EEF0", "#E8EEF0"], eye: ["#A9DFC2", "#A9DFC2"], fur: ["#17181C", "#131418"], dark: ["#33363D", "#31343B"], cream: ["#222429", "#1F2126"], pink: ["#5C4B52", "#55454C"], nose: ["#050507", "#050507"] } },
+  Keanu: { tail: 11, lock: { fur: "#ABABAB", ink: "#000000", mark: "#7A7A7A" }, colors: { edge: ["#33353B", "#E3E6EC"], face: ["#25262B", "#1B1C20"], eye: ["#F0A31E", "#F0A31E"], fur: ["#8A8D96", "#7B7E88"], dark: ["#6D7079", "#5F626B"], cream: ["#9DA0A9", "#8E919B"], pink: ["#B08C93", "#A28088"], nose: ["#4A4C54", "#3E4047"] } },
 };
-const coatOf = ctx => COATS[settingsOf(ctx).option] ?? COATS.Turuncu;
+for (const name in COATS) COATS[name].poses = posesFor(poseFor(BUILDS[name]));
+// The coats used to be called by color. Old widgets still have those names saved.
+const RENAMED = { Turuncu: "Max", Siyah: "Zurna" };
+const catOf = ctx => { const pick = settingsOf(ctx).option, name = RENAMED[pick] ?? pick; return COATS[name] ? name : DEFAULT_CAT; }, coatOf = ctx => COATS[catOf(ctx)];
+const nameOf = ctx => String(settingsOf(ctx).text ?? "").trim() || catOf(ctx);
 const colorsOf = (coat, night) => ({ ...(night ? MOON : SUN), ...Object.fromEntries(Object.entries(coat.colors).map(([k, [light, dark]]) => [k, night ? dark : both(light, dark)])) });
 const cat = (now, width, coat, c) => {
   const p = coat.poses[now.pose], height = width * 0.8, u = width / 100, fill = (d, color) => d && Path({ d, fill: color, width, height }), line = (d, color, w) => d && Path({ d, stroke: color, lineWidth: w * u, lineCap: "round", width, height }), box = { width, height, label: "Kedi " + now.does };
-  // iOS kilit ekranında rengi kaldırır: beyaz dolu, siyah soluk görünür. Saydam renk kullanılmaz.
+  // iOS drops color on the lock screen. White comes out solid and black fades, so everything here is an opaque gray.
   if (!c) {
-    const { fur, ink, mark } = coat.lock, tail = [p.front && line(p.tail, ink, coat.tail), line(p.tail, fur, coat.tail - (p.front ? 3.4 : 2.4))];
-    return ZStack(box, line(p.outer, "white", 2.6), !p.front && tail, fill(p.fur, fur), line(p.shape, ink, 2.2), line(p.marks, mark, 2.2), p.front && tail, line(p.inside, ink, 2.4), fill(p.lockDots, ink), fill(p.collar, "white"), line(p.tips, "white", 2.2));
+    const { fur, ink, mark, dark, warm, tail: tailGray = fur } = coat.lock, tail = [line(p.tail, ink, coat.tail), line(p.tail, tailGray, coat.tail - 3.4)];
+    return ZStack(box, line(p.outer, "white", 2.6), !p.front && tail, fill(p.fur, fur), fill(p.patchWarm, warm), fill(p.patchDark, dark), line(p.shape, ink, 2.2), line(p.marks, mark, 2.2), p.front && tail, line(p.inside, ink, 2.4), fill(p.lockDots, ink), fill(p.collar, "white"), line(p.tips, "white", 2.2));
   }
-  const tail = [line(p.tail, c.edge, coat.tail), line(p.tail, c.fur, coat.tail - 3.8), line(p.tip, c.cream, coat.tail - 3.8)];
-  return ZStack(box, fill(p.white, CARS.white), fill(p.black, CARS.black), fill(p.prop, c.prop), fill(p.silver, CARS.silver), fill(p.accent, "#E2574C"), fill(p.mark, "#565D68"), fill(p.blue, "#7CC4E8"), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), line(p.marks, c.dark, 2.4), fill(p.band, "#E2574C"), fill(p.pink, c.pink), fill(p.nose, c.nose), line(p.line, c.edge, 2), fill(p.collar, "#EE6A4A"), fill(p.buckle, "#F7B32B"), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"));
+  const tail = [line(p.tail, c.edge, coat.tail), line(p.tail, c.tail ?? c.fur, coat.tail - 3.8), line(p.tip, c.tip ?? c.cream, coat.tail - 3.8)];
+  return ZStack(box, fill(p.white, CARS.white), fill(p.black, CARS.black), fill(p.prop, c.prop), fill(p.silver, CARS.silver), fill(p.accent, "#E2574C"), fill(p.mark, "#565D68"), fill(p.blue, "#7CC4E8"), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), fill(p.patchWarm, c.warm), fill(p.patchDark, c.dark), line(p.marks, c.dark, 2.4), fill(p.band, "#E2574C"), fill(p.pink, c.pink), fill(p.nose, c.nose), line(p.line, c.edge, 2), fill(p.collar, "#DF3B35"), fill(p.buckle, "#F7B32B"), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"));
 };
 const time = h => String(h).padStart(2, "0") + ".00";
 const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : ((now.i + k < DAY.length ? now.weekend : now.weekendNext) && p.off || p).does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
 widget = {
   layout: 2,
   initialState: {},
-  settings: { text: { title: "Kedinin adı", type: "text", default: "Kedi" }, option: { title: "Renk", type: "list", choices: Object.keys(COATS), default: "Turuncu" }, enabled: { title: "30 dk'da bir yeni poz", type: "toggle", default: false } },
+  settings: { text: { title: "Name", type: "text", default: "" }, option: { title: "Cat", type: "list", choices: Object.keys(COATS), default: DEFAULT_CAT }, enabled: { title: "New pose every 30 min", type: "toggle", default: false } },
   refreshMinutes: 60,
-  // Bellek için az görüntü: ana ekranda 2, kilit ekranında 3 saat ileri. iOS saatte bir yeniler.
+  // Widgets don't get much memory, so only prepare 2 hours ahead on the home screen and 3 on the lock screen.
   timeline(ctx) { const first = Math.floor(ctx.now / STEP) + 1, length = ["small", "medium", "large", "extraLarge", "extraWide"].includes(ctx.family) ? 24 : 36; return Array.from({ length }, (_, i) => ({ at: (first + i) * STEP, state: {} })); },
   render(ctx) {
-    const f = ctx.family, now = nowIn(ctx.now, settingsOf(ctx).enabled), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = String(settingsOf(ctx).text ?? "").trim() || "Kedi", root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
-    const who = Text(name, { font: 15, color: c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" }), says = (font, height, lines) => Text(now.says, { font, weight: "bold", lineLimit: lines, height, maxWidth: "infinity", frameAlign: "topLeading" });
-    if (f === "small") return VStack({ ...root, align: "leading" }, says(13, 36, 2), Spacer({ minLength: 0 }), HStack({ maxWidth: "infinity" }, cat(now, 96, coat, c)));
+    const f = ctx.family, now = nowIn(ctx.now, settingsOf(ctx).enabled), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = nameOf(ctx), root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
+    const who = Text(name, { font: 15, color: c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" }), says = (font, height, lines, minScale = 1) => Text(now.says, { font, ...(minScale < 1 && { minScale }), weight: "bold", lineLimit: lines, height, maxWidth: "infinity", frameAlign: "topLeading" });
+    if (f === "small") return VStack({ ...root, align: "leading" }, says(13, 36, 2, 0.8), Spacer({ minLength: 0 }), HStack({ maxWidth: "infinity" }, cat(now, 96, coat, c)));
     const hero = HStack({ spacing: 16, align: "center", maxWidth: "infinity" }, cat(now, 130, coat, c), VStack({ align: "leading", spacing: 4, maxWidth: "infinity" }, who, says(20, 78, 3)));
     if (f === "medium") return VStack({ ...root, align: "leading" }, hero);
     if (f === "extraWide") return HStack({ ...root, spacing: 32 }, VStack({ align: "leading", spacing: 12, maxWidth: "infinity", maxHeight: "infinity" }, cat(now, 236, coat, c), who, says(28, 74, 2)), VStack({ align: "leading", spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, rows(now, 8, 39, c)));
@@ -180,6 +240,6 @@ widget = {
   lockScreen: {
     circular: ctx => cat(nowIn(ctx.now, settingsOf(ctx).enabled), 50, coatOf(ctx)),
     rectangular: ctx => { const now = nowIn(ctx.now, settingsOf(ctx).enabled); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, coatOf(ctx)), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
-    inline: ctx => Text("Kedi " + nowIn(ctx.now, settingsOf(ctx).enabled).does, { lineLimit: 1 }),
+    inline: ctx => { const name = nameOf(ctx); return Text((name.length > 6 ? catOf(ctx) : name) + " " + nowIn(ctx.now, settingsOf(ctx).enabled).does, { lineLimit: 1 }); },
   },
 };

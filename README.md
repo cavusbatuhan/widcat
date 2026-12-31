@@ -6,7 +6,15 @@ It gets up at 6, drives to work and pretends to be busy on a laptop. By 11 pm it
 
 The cat only speaks Turkish for now.
 
-![The cat in all its poses, in orange and black, plus the simpler lock screen drawings](preview.svg)
+![Max, Zurna, Judy, Nero and Keanu, some of their poses, and the lock screen drawings](preview.svg)
+
+## Pick a cat
+
+There are five, and they're all based on real cats.
+
+Max is orange and fluffy, with a nick in one ear. Zurna is skinny and black and wears a red collar. Judy is white with ginger and black patches and a black smudge on the nose. Nero is black from head to tail. Keanu is a gray British Shorthair and a bit rounder than the others.
+
+You can give any of them your own cat's name.
 
 ## A normal day
 
@@ -32,7 +40,7 @@ The cat only speaks Turkish for now.
 
 It doesn't work weekends. The laptop is for movies and games then, and the car is for going out. The traffic is the same.
 
-There are about 350 lines in there. Some are questions it answers itself five minutes later, and a few are short stories that take half an hour to finish. If you pick up your phone at 3 am it may open one eye and ask what you're doing up.
+It has a bit over 400 things to say. Some are questions it answers itself five minutes later, and a few are short stories that take half an hour to finish. If you pick up your phone at 3 am it may open one eye and ask what you're doing up. On New Year's Eve it skips bedtime and counts down to midnight with you.
 
 ## Putting it on your phone
 
@@ -46,14 +54,14 @@ You can put it on the home screen too. That's where you get the cat in color.
 
 ## Changing the cat
 
-Hold down on the home screen widget and tap Edit Widget. The row names there come from the Claude app and I can't change them, so here's what they do. Text is the cat's name, which shows up on the medium size and larger. Option is the color: `Turuncu` is a fluffy orange cat and `Siyah` is a skinny black one with a collar. If you turn on Enabled, the cat changes pose every half hour and doesn't stick to the schedule above.
+Hold down on the home screen widget and tap Edit Widget. The row names there come from the Claude app and I can't change them, so here's what they do. Option is where you pick the cat. Text is its name, which shows up on the medium size and larger, and if you leave it empty the cat keeps its own. If you turn on Enabled, the cat changes pose every half hour and doesn't stick to the schedule above.
 
-On the lock screen iOS paints everything in the color of your clock, so orange and black just come out as a lighter and a darker cat.
+On the lock screen iOS paints everything in the color of your clock, so the cats turn into lighter and darker versions of the same color.
 
-If you want it to say your own things, add them to the `OWN` list in `widget.js`. You'll see one about every hour during the day. Keep them under 30 characters or so, the lock screen doesn't fit much more. The rest of what it says is in `DAY`, `CHAT`, `DUOS` and `STORIES`. Translate those and you've got a cat that speaks your language.
+If you want it to say your own things, add them to the `OWN` list in `widget.js`. You'll see one about every hour during the day. Keep them under 30 characters or so, the lock screen doesn't fit much more. There's also a `BIRTHDAY` line if you want it to remember yours. The rest of what it says sits right around those two. Translate that and you've got a cat that speaks your language.
 
-The drawings are in the same file, under `posesFor`, and the colors are in `COATS`.
+The drawings are in the same file, under `posesFor`. To add a cat of your own, start with `BUILDS` for its shape and `COATS` for its colors.
 
 It never goes online and doesn't read your location or anything personal.
 
-I came up with the cat and made it together with Claude.
+I came up with the idea and made it together with Claude.

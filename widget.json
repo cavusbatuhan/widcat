@@ -1,15 +1,15 @@
 {
- "skill": "97be1c24.46bb6420",
+ "skill": "97be1c24.969e6bad",
  "harness": "1.1",
  "name": "Widcat",
- "prompt": "Kilit ekranının diğer yarısına eğlenceli bir şey: saate göre yaşayan kedi. 23 gibi uyuyup 6 gibi uyansın; araba sürsün, trafikte beklesin, laptopta çalışsın, su içsin, koşsun; sabah gerinsin, öğlen camdan baksın, akşam yemek beklesin, arada laf soksun. Gün içinde pozu ve lafı değişsin. Kedinin rengi seçilebilsin: varsayılan turuncu, siyah da olsun. Poz istenirse 30 dakikada bir değişsin. Telefon sahibine soru sorsun, laf atsın, bunlar 5 dk da bir değişsin.",
+ "prompt": "A cat for the other half of my lock screen that lives by the clock. It sleeps from 11 pm to 6 am, drives, waits in traffic, works on a laptop, drinks water and goes for a run. It asks the phone's owner questions and teases them in Turkish, with a new line every 5 minutes. Five cats to pick from: Max, Zurna, Judy, Nero and Keanu. The name can be changed.",
  "look": {
   "level": 4,
   "style": "Cat by the hour",
-  "idea": "Kedinin şu an ne yaptığı ve lafı",
-  "hero": "Çizgi kedi, saatin pozunda",
+  "idea": "What the cat is doing right now, and what it says",
+  "hero": "A line-drawn cat in the pose of the hour",
   "archetype": "picture",
-  "palette": "mint by day, navy at night, ginger cat by default, black by a setting",
+  "palette": "mint by day, navy at night, five cats in their own coats",
   "type": "rounded"
  },
  "hosts": [],
@@ -21,7 +21,7 @@
   {
    "kind": "clock",
    "origin": "asked",
-   "words": "5 dk da bir değişsin",
+   "words": "a new line every 5 minutes",
    "every": 5
   }
  ]

@@ -1,4 +1,4 @@
-// Ev Kedisi: poz günün saatinden, laf beş dakikada bir değişir. Çizimler 100x80'lik kutuda, "x y,x y" çiftleriyle yazılır.
+// Widcat: poz günün saatinden, laf beş dakikada bir değişir. Çizimler 100x80'lik kutuda, "x y,x y" çiftleriyle yazılır.
 const toPath = s => s.match(/[MLCQZ][^MLCQZ]*/g).map(c => [c[0], ...c.slice(1).split(/[ ,]+/).filter(Boolean).map((v, i) => Math.round(v / (i % 2 ? 80 : 100) * 1000) / 1000)]);
 const put = (s, x, y, r) => s.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => (x + a * r).toFixed(1) + " " + (y + b * r).toFixed(1));
 // Kafa: MANE uzun tüylü turuncu, SLEEK kısa ve ince tüylü siyah, PLAIN_NICK turuncunun kilit ekranındaki sade hâli.

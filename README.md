@@ -1,6 +1,4 @@
-# Ev Kedisi
-
-*Turkish for "house cat".*
+# Widcat
 
 I had an empty spot on my iPhone lock screen, so now a cat lives there.
 
@@ -42,7 +40,7 @@ You need iOS 26.4 or later, the current Claude app and a Claude plan that includ
 
 1. Download `widget.js` and `widget.json`.
 2. Start a new chat in Claude, attach both files and write "Set this up as my iPhone widget. Use the code as it is and don't change the design."
-3. Hold down on your lock screen, tap Customize, add Widgets from Claude and pick Ev Kedisi.
+3. Hold down on your lock screen, tap Customize, add Widgets from Claude and pick Widcat.
 
 You can put it on the home screen too. That's where you get the cat in color.
 

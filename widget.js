@@ -207,8 +207,9 @@ const treatAt = ({ h, turn, slot, day, date, week, part, isOff }) => {
 };
 // With the half-hour setting on, this picks something else to do at half past. Never the same pose twice in a row.
 const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box", "water", "run"] : ["loaf", "box", "water"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
+// Each cat gets its own shuffle, so two of them side by side don't talk in unison.
 const nowIn = (ms, lively, cat) => {
-  const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
+  const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000) + Math.max(0, Object.keys(COATS).indexOf(cat)) * 97, week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
   const plan = lively && turn % 2 && !own.up ? between(h, i, day + h) : own, part = plan.off && (week === 6 || !week) ? { ...plan, ...plan.off } : plan, list = part.up && turn % 2 ? part.up : part.says;
   const slot = Math.floor(d.getMinutes() / 5) % 6, awake = list === part.up;
   let says = sayAt({ part, awake, isOff: plan.off && part !== plan, day, turn, slot, from: own.h });

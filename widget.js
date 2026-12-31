@@ -33,6 +33,9 @@ const JUDY = {
   nose: "M-.03 -.24C.03 -.32,.12 -.2,.14 -.05L.2 .22C.2 .34,.1 .39,0 .39C-.11 .39,-.16 .31,-.13 .22C-.07 .1,-.1 -.12,-.03 -.24Z",
   spots: dot(0.36, 0.31, 0.13, 0.1) + dot(-0.22, 0.47, 0.1, 0.08),
 };
+// Sunglasses for the costumes, drawn over the eyes.
+const twice = t => t + "Z" + t.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, a, b) => -a + " " + b) + "Z";
+const SLIM = twice("M-.8 -.1L-.16 -.06C-.16 .28,-.32 .34,-.5 .33C-.7 .31,-.8 .18,-.8 -.1"), AVIATOR = twice("M-.82 -.02L-.14 0C-.12 .27,-.3 .45,-.5 .44C-.7 .43,-.84 .24,-.82 -.02"), BRIDGE = "M-.2 .09L.2 .09M-.78 .05L-1 -.02M.78 .05L1 -.02";
 // How each cat is built. "wide" and "high" stretch the body, "ears" puts pale fur inside the ears instead of pink.
 const BUILDS = {
   Max: { head: MANE, plain: PLAIN_NICK, coat: TABBY, stripes: true, ears: true },
@@ -41,7 +44,7 @@ const BUILDS = {
   Nero: { head: PLAIN, plain: PLAIN, coat: SHEEN, wide: 0.93, high: 0.95 },
   Keanu: { head: ROUND, plain: ROUND, coat: "", wide: 1.1, high: 1.04 },
 };
-const poseFor = ({ head: outline, plain: simpleOutline, coat, stripes: striped, ears, wide = 1, high = 1, collar: tagged, patches }) => (x, y, r, look, { body = "", rest = "", inner = "", mark = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "", accent = "", blue = "", white = "", black = "", silver = "", glasses = false, band = false, neck = true, slimX = 0, slimY = false }) => {
+const poseFor = ({ head: outline, plain: simpleOutline, coat, stripes: striped, ears, wide = 1, high = 1, collar: tagged, patches }) => (x, y, r, look, { body = "", rest = "", inner = "", mark = "", prop = "", tail = "", tip = "", front = false, stripes = "", cream = "", accent = "", blue = "", white = "", black = "", silver = "", glasses = false, band = false, neck = true, slimX = 0, slimY = false, fx = "", hull = "", wear = [], seams = "", shades = "", gear = [], strings = "", paws = "" }) => {
   const turn = look ? t => t : flip, head = turn(outline), plain = turn(simpleOutline), on = t => t && put(t, x, y, r), d = t => t && toPath(t);
   // Sitting poses change in width, lying poses in height. The tail moves along so it stays attached.
   const fit = t => slimX ? warp(t, (a, b) => [slimX + (a - slimX) * wide, b]) : slimY ? warp(t, (a, b) => [a, 76 - (76 - b) * high]) : t;
@@ -54,6 +57,8 @@ const poseFor = ({ head: outline, plain: simpleOutline, coat, stripes: striped, 
     // Lock screen: things behind the cat, the solid body, lines inside it, and whiskers that stick out.
     outer: d(rest + mark), shape: d(body + on(plain)), inside: d(inner + face + (band ? on(BAND) : "")), tips: look && d(on(TIPS)),
     lockDots: d(on(simple) + nose),
+    // Costume parts: effects behind the cat, clothes under the head, glasses, and things it holds.
+    fx: d(fx), hull: d(hull), wear: wear.map(([color, t]) => [color, d(fit(t))]), seams: d(seams && fit(seams)), top: wear.length ? d(on(head)) : "", shades: shades && d(on(shades)), bridge: shades && d(on(BRIDGE)), gear: gear.map(([color, t]) => [color, d(t)]), strings: d(strings), paws: d(paws),
   };
 };
 const CURL = { slimY: true, body: "M49 42C59 28,92 30,93 57C94 71,85 76,70 76L27 76C17 76,14 70,18 65", tail: "M89 63C84 74,66 65,49 71", tip: "M57 69.5C54 69.5,51 70,49 71", front: true, stripes: "M61 37L64 47M71 34L73 45M81 37L80 47M88 47L84 53" };
@@ -66,6 +71,7 @@ const FRONT = "M8 46L74 46C78 48,80 52,80 57L80 68L2 68L2 57C2 52,4 48,8 46Z", C
 const LAMPS = "M5 50L21 54L20 58L5 56ZM77 50L61 54L62 58L77 56Z", PLATE = "M33 60L49 60L49 64.5L33 64.5Z", MOUTHS = "M23 58L59 58L66 67L16 67Z", FEET = "M8 68L8 76L20 76L20 68ZM62 68L62 76L74 76L74 68Z", MIRRORS = dot(5, 42, 4, 3) + dot(77, 42, 4, 3), SIGNAL = "M85 5L99 5L99 42L85 42Z";
 const APPLE_PAW = "M50 59.5C47 57,42.5 58.5,42.5 63C42.5 67,45.5 70.5,47.8 70.5C49 70.5,49.2 70,50 70C50.8 70,51 70.5,52.2 70.5C54.5 70.5,57.5 67,57.5 63C57.5 58.5,53 57,50 59.5ZM50.3 56.5C50.3 53,52 50.8,54.8 50.6C55 53.8,53.2 56.3,50.3 56.5Z" + dot(43.4, 55.6, 1.7, 2.1) + dot(47.2, 53, 1.7, 2.1) + dot(57.4, 55.6, 1.7, 2.1);
 const LID = "M28 47L72 47L72 73L28 73Z", BASE = "M20 73L80 73L77 77L23 77Z", CUP = "M85 62L95 62L94 76L86 76Z", GLASS = "M73 45L93 45L90 76L76 76Z";
+const SITTING = "M34 45C26 56,26 76,36 76L60 76C70 76,69 55,60 45", SIT_TAIL = "M66 72C84 76,91 64,83 57", SIT_TIP = "M87 64C87 61,85.5 59,83 57";
 const posesFor = pose => ({
   drive: pose(58, 27, 13.5, "open", { neck: false, white: CAR, black: ROOF + TYRES + GRILLE, prop: GLASS_F + GLASS_R, silver: RIMS + LIGHT, accent: TAIL, rest: CAR + ROOF + GLASS_F + GLASS_R + TYRES + RIMS + LIGHT + TAIL + "M74 41L74 60M62 47L69 47M23 62L23 70M19 66L27 66M78 62L78 70M74 66L82 66M36 78.5L50 78.5M56 78.5L64 78.5" }),
   traffic: pose(41, 30, 16, "bored", { neck: false, white: FRONT, black: CAB + MIRRORS + MOUTHS + FEET + SIGNAL, prop: SCREEN, silver: LAMPS + PLATE, accent: dot(92, 12.5, 3.8), rest: FRONT + CAB + SCREEN + MIRRORS + LAMPS + PLATE + MOUTHS + FEET + SIGNAL + "M27 53L55 53M92 42L92 76" + dot(92, 12.5, 3.8) + dot(92, 23.5, 3.8) + dot(92, 34.5, 3.8) }),
@@ -80,6 +86,13 @@ const posesFor = pose => ({
   full: pose(50, 30, 22, "happy", { slimX: 50, body: "M36 46C21 54,18 76,34 76L66 76C82 76,79 54,64 46", inner: "M38 59C43 66,48 63,46.5 56M62 59C57 66,52 63,53.5 56M30 76C30 70,42 70,42 76M58 76C58 70,70 70,70 76", tail: "M73 71C90 75,95 62,87 55", tip: "M91 61.5C90.5 59,89 57,87 55", stripes: "M28 57L33 59M26 64L31 65.5M72 57L67 59M74 64L69 65.5", cream: dot(50, 62, 14, 9.5) + dot(36, 74, 4.5, 2) + dot(64, 74, 4.5, 2) }),
   loaf: pose(36, 42, 21, "happy", { slimY: true, body: "M54 32C74 27,93 40,93 59C93 71,88 76,79 76L26 76C17 76,16 66,22 57", inner: "M30 76C30 69,41 69,42 76", tail: "M90 65C89 75,76 69,66 72", tip: "M73 71C70.5 71,68 71.5,66 72", front: true, stripes: "M64 34L66 44M74 34.5L75 45M84 41L81 50M90 53L84 57", cream: dot(36, 74, 4.6, 2) }),
   box: pose(50, 29, 22, "open", { neck: false, rest: BOX + "M14 46L5 57M86 46L95 57M33 46C33 54,43 54,43 46M57 46C57 54,67 54,67 46M50 71C46 67,44.5 65.5,44.5 63C44.5 60.5,48.5 60,50 63C51.5 60,55.5 60.5,55.5 63C55.5 65.5,54 67,50 71Z", prop: BOX }),
+  // Costumes. Any cat can wear them, see COSTUMES.
+  suit: pose(47, 30, 22, "open", { slimX: 47, body: SITTING, tail: SIT_TAIL, tip: SIT_TIP, wear: [["ink", SITTING + "Z"], ["white", "M38 46L47 65L56 46Z"], ["ink", "M45 50L49 50L50.4 61L47 65.5L43.6 61Z"]], seams: "M38 47L42 60L47 66L52 60L56 47M47 67L47 75", paws: dot(40, 74, 5, 2.4) + dot(54, 74, 5, 2.4), gear: [["yellow", "M71 44L75.5 42.6L81.5 61L77 62.5Z"], ["wood", "M77 62.5L81.5 61L81 66.5Z"]] }),
+  coat: pose(47, 30, 22, "open", { slimX: 47, body: SITTING, fx: "M7 6L7 16M7 22L7 27M15 12L15 18M15 25L15 38M88 8L88 22M88 28L88 33M95 16L95 21M95 28L95 42M80 4L80 9", wear: [["ink", "M34 45C24 55,19 68,16 77L78 77C75 68,70 55,60 45Z"]], seams: "M36 45L43 58L47 50L51 58L58 45M47 53L47 77M31 62L37 60M63 62L57 60", shades: SLIM }),
+  neon: pose(47, 30, 22, "open", { slimX: 47, body: SITTING, tail: SIT_TAIL, tip: SIT_TIP, fx: "M76 50L76 14L86 14L86 50M86 26L96 26L96 50M80 20L82 20M80 27L82 27M80 34L82 34M90 33L92 33M90 40L92 40M4 48L4 26L12 26L12 32", wear: [["ink", "M35 46C28 55,28 66,30 71L64 71C66 66,66 55,59 46Z"]], seams: "M47 52L47 71M34 60L42 60M52 60L60 60M34 66L42 66M52 66L60 66", shades: AVIATOR, gear: [["silver", "M33 62C22 60,15 52,13 42C11 40,10 35,14 33.5C18 32,22 34,22 39C23 46,28 50,36 52Z"]], strings: "M13 42L22 39M16.5 50L25 45M23 57.5L30 50.5" }),
+  bus: pose(50, 29, 17, "wide", { neck: false, black: "M12 68L12 77L26 77L26 68ZM74 68L74 77L88 77L88 68Z" + dot(3.5, 26, 2.6, 6) + dot(96.5, 26, 2.6, 6), hull: "M8 8C8 4,11 2,15 2L85 2C89 2,92 4,92 8L92 69L8 69Z", prop: "M14 9L86 9L86 45L14 45Z", silver: dot(18, 57, 4.5) + dot(82, 57, 4.5) + "M35 50L65 50L65 64L35 64Z", rest: "M12 69L12 77L26 77L26 69M74 69L74 77L88 77L88 69" + dot(3.5, 26, 2.6, 6) + dot(96.5, 26, 2.6, 6) + "M8 8C8 4,11 2,15 2L85 2C89 2,92 4,92 8L92 69L8 69ZM14 9L86 9L86 45L14 45Z" + dot(18, 57, 4.5) + dot(82, 57, 4.5) + "M35 50L65 50L65 64L35 64ZM48 53L43 53L43 56.4C48.4 55.4,48.4 61.6,43 61" + dot(55, 57, 2.8, 3.1) }),
+  guitar: pose(47, 30, 22, "happy", { slimX: 47, body: SITTING, tail: SIT_TAIL, tip: SIT_TIP, fx: "M11 10L5 22L12 22L6 35M92 6L87 16L93 16L88 27", wear: [["teal", "M35 46C28 55,28 66,30 71L41 71L44 50ZM59 46C66 55,66 66,64 71L53 71L50 50Z"]], gear: [["wood", "M42 60L79 38.5L81.5 42L45 65Z"], ["wood", "M78 39L86 31L91 36L81.5 42.5Z"], ["red", "M27 75C17 75,15 63,24 60C30 58,32 62,37 58C43 53.5,52 58,49 65C47 70,41 68,37 72C34 75,31 75,27 75Z"]], strings: "M28 69L80 40.5M31 64L34 70", paws: dot(38, 65, 4.6, 3.6) + dot(64, 50, 4.6, 3.8) }),
+  surf: pose(47, 23, 20, "happy", { slimX: 47, body: "M35 37C27 46,27 67,37 67L58 67C68 67,67 46,59 37", tail: "M64 62C82 66,90 53,82 44", tip: "M86 52C86 49,84.5 46.5,82 44", wear: [["ink", "M35 37C27 46,27 67,37 67L58 67C68 67,67 46,59 37Z"], ["teal", "M31 52L64 52L64.5 57L30.6 57Z"]], seams: "M42 67L42 60M53 67L53 60", fx: "M6 52L12 47M10 60L17 57M92 56L97 51", gear: [["yellow", "M4 69C20 62,82 62,97 65C86 74,20 77,4 69Z"], ["blue", "M0 80L0 73C8 69,15 77,24 73.5C33 70,41 77,50 73.5C59 70,67 77,76 73.5C85 70,92 75,100 72L100 80Z"]], strings: "M14 69L88 66.5" }),
   sit: pose(47, 30, 22, "open", { slimX: 47, body: "M34 45C26 56,26 76,36 76L60 76C70 76,69 55,60 45", inner: "M42 76L42 67M53 76L53 67" + CHEST, tail: "M66 72C84 76,91 64,83 57", tip: "M87 64C87 61,85.5 59,83 57", stripes: SIDES, cream: BIB }),
 });
 // The cat's day: start hour, pose, what it's doing and what it says.
@@ -145,7 +158,11 @@ const STEP = 300000;
 const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 16777619) ^ b; h = Math.imul(h ^ h >>> 15, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0; };
 // Deals a shuffled list like a deck of cards, so nothing repeats until the deck runs out.
 const deal = (list, n, seed) => { const order = list.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = hash(seed, i) % (i + 1); [order[i], order[j]] = [order[j], order[i]]; } return list[order[n % list.length]]; };
-const inTurn = (list, n) => deal(list, n, Math.floor(n / list.length) + 7);
+// If a new deck would open with the line that just closed the old one, swap its first two.
+const inTurn = (list, n) => {
+  const size = list.length, round = Math.floor(n / size) + 7, at = n % size, clash = size > 2 && deal(list, 0, round) === deal(list, size - 1, round - 1);
+  return deal(list, clash && at < 2 ? 1 - at : at, round);
+};
 // Half an hour has six slots. In the daytime they hold a story, a question or small talk. At night it only mumbles.
 const sayAt = ({ part, awake, isOff, day, turn, slot, from }) => {
   const list = awake ? part.up : part.says, luck = hash(day, turn) % 5;
@@ -155,6 +172,26 @@ const sayAt = ({ part, awake, isOff, day, turn, slot, from }) => {
   if (slot === 5 && turn % 2 && OWN.length) return inTurn(OWN, day * 24 + (turn >> 1));
   if (slot % 2) return inTurn(CHAT, (day * 48 + turn) * 3 + (slot >> 1));
   return deal(list, Math.abs(turn - from * 2) * 3 + (slot >> 1), day * 24 + part.h);
+};
+// Costumes by cat. Each one runs for half an hour, a few times a day, and its lines are dealt in turn.
+// "at" pins a costume to an hour. To dress up another cat, add its name here and use any pose from posesFor.
+const COSTUMES = {
+  Keanu: [
+    { pose: "suit", does: "takım elbiseli", says: ["Mamama kim dokundu?", "Emekliydim. Kap boşaldı.", "Bir kalem yeter. İterim.", "Kravatım düz mü?", "Bir kap mama için döndüm.", "Köpekle aram iyi, şaşırma.", "Listem kısa: mama ve uyku.", "Bu takıma tüy yapışmış.", "Sessiz girerim. Zilim yok.", "Döndüm. Mama nerede?"] },
+    { pose: "coat", does: "siyah paltolu", says: ["Kaşık yok. Mama var mı?", "Kırmızı mama mı, mavi mi?", "Yavaş çekimde kaçtım.", "Dövüş biliyorum. Uykum var.", "Bu ekran gerçek mi sence?", "Tavşanı gördüm. Kovaladım.", "Her yer yeşil yazı. Miyav.", "Seçilmiş kedi benim.", "Gözlükle gece zor oluyor.", "Uyan. Kap yükleniyor."] },
+    { pose: "neon", does: "neon şehirde", says: ["Uyan samuray, kap boş.", "Kolum çelik. Kalbim aç.", "Şehir uyumaz. Ben uyurum.", "Neon ışığı kovaladım.", "Aklının içindeyim. Miyav.", "Önce uyku, sonra isyan.", "Grubun solisti benim.", "Kolumun şarjı bitiyor.", "Gözlük gece de takılır.", "Sisteme girdim. Mama var."] },
+    { pose: "bus", does: "otobüs kullanıyor", at: 17, says: ["Yavaşlarsak mama biter!", "Ellinin altına düşme!", "Durak yok, miyav var.", "Frene basma, sakın!", "Biletini görebilir miyim?", "Kapı açılmaz. Tutun!", "Bu hat mutfağa gider.", "Önümüz boş mu? Umarım.", "Şoför kedi. Rahat ol.", "İnecek var mı? Yok."] },
+    { pose: "guitar", does: "gitar çalıyor", says: ["Kanka, efsane miyav!", "Kulağın hazır mı?", "Zamanda gezdim. Mama aynı.", "Grubun tek üyesi benim.", "Bu solo sana gelsin.", "Telleri tırnakla çalarım.", "Komşular bayıldı. Galiba.", "Tarih ödevim var. Yarın.", "Herkese iyi davran kanka.", "Bir şarkı daha mı?"] },
+    { pose: "surf", does: "sörf yapıyor", says: ["Bir dalga daha, sonra mama.", "Su kötü. Dalga iyi.", "Denge kedinin işi.", "Tüyüm ıslandı. Söyleme.", "Büyük dalgayı bekliyorum.", "Kumda pati izim kaldı.", "Balıklar bana el salladı.", "Sahil dev bir kum kabı.", "Dalga geldi. Tutun kanka!", "Güneş, tahta ve ben."] },
+  ],
+};
+// One half hour in the morning, one after lunch, one in the evening, plus the pinned ones. The order changes every day.
+const COSTUME_TIMES = [[18, 6], [25, 7], [38, 8]];
+const costumeAt = (cat, day, turn) => {
+  const all = COSTUMES[cat] ?? [], pinned = all.find(c => c.at === turn >> 1 && hash(day, c.at) % 2 === turn % 2);
+  if (pinned) return { costume: pinned, n: day };
+  const free = all.filter(c => !c.at), k = COSTUME_TIMES.findIndex(([from, length], i) => turn === from + hash(day, 50 + i) % length);
+  return k < 0 || !free.length ? undefined : { costume: free[(day * COSTUME_TIMES.length + k) % free.length], n: Math.floor((day * COSTUME_TIMES.length + k) / free.length) };
 };
 // Special days and lines for the owner. Returns nothing when the usual line should stay.
 const treatAt = ({ h, turn, slot, day, date, week, part, isOff }) => {
@@ -170,7 +207,7 @@ const treatAt = ({ h, turn, slot, day, date, week, part, isOff }) => {
 };
 // With the half-hour setting on, this picks something else to do at half past. Never the same pose twice in a row.
 const between = (h, i, seed) => { const next = DAY[(i + 1) % DAY.length], pool = DAY.filter(p => (h < 19 ? ["window", "loaf", "box", "water", "run"] : ["loaf", "box", "water"]).includes(p.pose) && p.pose !== DAY[i].pose && p.pose !== next.pose); return pool[seed % pool.length]; };
-const nowIn = (ms, lively) => {
+const nowIn = (ms, lively, cat) => {
   const d = new Date(ms), h = d.getHours(), i = DAY.findLastIndex(p => p.h <= h), own = DAY[i], turn = h * 2 + Math.floor(d.getMinutes() / 30), day = Math.floor((ms - d.getTimezoneOffset() * 60000) / 86400000), week = d.getDay(), date = (d.getMonth() + 1) * 100 + d.getDate();
   const plan = lively && turn % 2 && !own.up ? between(h, i, day + h) : own, part = plan.off && (week === 6 || !week) ? { ...plan, ...plan.off } : plan, list = part.up && turn % 2 ? part.up : part.says;
   const slot = Math.floor(d.getMinutes() / 5) % 6, awake = list === part.up;
@@ -186,13 +223,15 @@ const nowIn = (ms, lively) => {
   says = treatAt({ h, turn, slot, day, date, week, part, isOff: plan.off && part !== plan }) ?? says;
   // It stays up for the countdown and for the first hour of a special day.
   if (waiting || party) return { i, part, says, pose: waiting ? "sit" : "full", does: waiting ? "yeni yılı bekliyor" : "kutluyor", weekend, weekendNext, night: true };
+  const dressed = !own.up && !DATES[date] && costumeAt(cat, day, turn);
+  if (dressed) { const { costume, n } = dressed; return { i, part, says: inTurn(costume.says, n * 6 + slot), pose: costume.pose, does: costume.does, weekend, weekendNext, night: h < 6 || h >= 21 }; }
   return { i, part, says, pose: list === part.up ? "awake" : part.pose, weekend, weekendNext, does: list === part.up ? "tek gözü açık" : part.does, night: h < 6 || h >= 21 };
 };
 const both = (light, dark) => ({ light, dark });
 // Backgrounds for light mode, dark mode and night.
 const CARS = { white: "#FCFCFA", black: "#24252C", silver: "#D3D8DF" };
-const SUN = { ground: both("#CFE8DF", "#12302A"), ink: both("#2E1C10", "#FFFFFF"), soft: both("#2E1C10CC", "#FFFFFFB3"), prop: both("#FFF6E3", "#2A584E") };
-const MOON = { ground: "#1B2140", ink: "#FFFFFF", soft: "#FFFFFFB3", prop: "#33407A" };
+const SUN = { ground: both("#CFE8DF", "#12302A"), ink: both("#2E1C10", "#FFFFFF"), soft: both("#2E1C10CC", "#FFFFFFB3"), prop: both("#FFF6E3", "#2A584E"), fx: both("#2E9E7B", "#5FE0B0") };
+const MOON = { ground: "#1B2140", ink: "#FFFFFF", soft: "#FFFFFFB3", prop: "#33407A", fx: "#5FE0B0" };
 // The cats. Colors are [light mode, dark mode and night], "lock" holds the grays for the lock screen.
 const COATS = {
   Max: { tail: 11.5, lock: { fur: "#FFFFFF", ink: "#000000", mark: "#6E6E6E" }, colors: { edge: ["#4A2410", "#FFE0C2"], face: ["#35180A", "#2A1206"], eye: ["#E9B23A", "#E9B23A"], fur: ["#F09A50", "#DB8238"], dark: ["#BF5F22", "#A34E18"], cream: ["#FBD3A4", "#F5BF88"], pink: ["#F2837C", "#EC776F"], nose: ["#E9756E", "#E0655E"] } },
@@ -207,15 +246,18 @@ const RENAMED = { Turuncu: "Max", Siyah: "Zurna" };
 const catOf = ctx => { const pick = settingsOf(ctx).option, name = RENAMED[pick] ?? pick; return COATS[name] ? name : DEFAULT_CAT; }, coatOf = ctx => COATS[catOf(ctx)];
 const nameOf = ctx => String(settingsOf(ctx).text ?? "").trim() || catOf(ctx);
 const colorsOf = (coat, night) => ({ ...(night ? MOON : SUN), ...Object.fromEntries(Object.entries(coat.colors).map(([k, [light, dark]]) => [k, night ? dark : both(light, dark)])) });
+// Costume colors: [home screen, lock screen].
+const CLOTH = { ink: ["#23242C", "#3A3A3A"], white: ["#FAFAF7", "#FFFFFF"], silver: ["#CBD2DC", "#E6E6E6"], red: ["#DB443C", "#787878"], yellow: ["#F6C83C", "#E2E2E2"], wood: ["#B67A45", "#9A9A9A"], teal: ["#3BA9A4", "#686868"], blue: ["#7CC4E8", "#C6C6C6"] };
 const cat = (now, width, coat, c) => {
   const p = coat.poses[now.pose], height = width * 0.8, u = width / 100, fill = (d, color) => d && Path({ d, fill: color, width, height }), line = (d, color, w) => d && Path({ d, stroke: color, lineWidth: w * u, lineCap: "round", width, height }), box = { width, height, label: "Kedi " + now.does };
+  const dress = (parts, k, edge) => parts.flatMap(([color, d]) => [fill(d, CLOTH[color][k]), line(d, edge, 1.8)]);
   // iOS drops color on the lock screen. White comes out solid and black fades, so everything here is an opaque gray.
   if (!c) {
     const { fur, ink, mark, dark, warm, tail: tailGray = fur } = coat.lock, tail = [line(p.tail, ink, coat.tail), line(p.tail, tailGray, coat.tail - 3.4)];
-    return ZStack(box, line(p.outer, "white", 2.6), !p.front && tail, fill(p.fur, fur), fill(p.patchWarm, warm), fill(p.patchDark, dark), line(p.shape, ink, 2.2), line(p.marks, mark, 2.2), p.front && tail, line(p.inside, ink, 2.4), fill(p.lockDots, ink), fill(p.collar, "white"), line(p.tips, "white", 2.2));
+    return ZStack(box, line(p.outer, "white", 2.6), line(p.fx, "white", 2.4), !p.front && tail, fill(p.fur, fur), dress(p.wear, 1, ink), line(p.seams, "#A8A8A8", 1.8), fill(p.top, fur), fill(p.patchWarm, warm), fill(p.patchDark, dark), line(p.shape, ink, 2.2), line(p.marks, mark, 2.2), p.front && tail, line(p.inside, ink, 2.4), fill(p.lockDots, ink), fill(p.collar, "white"), line(p.tips, "white", 2.2), line(p.bridge, ink, 2.2), fill(p.shades, "#1C1C1C"), line(p.shades, ink, 1.6), dress(p.gear, 1, "#FFFFFF"), line(p.strings, "#1C1C1C", 1.8), fill(p.paws, fur), line(p.paws, ink, 1.8));
   }
   const tail = [line(p.tail, c.edge, coat.tail), line(p.tail, c.tail ?? c.fur, coat.tail - 3.8), line(p.tip, c.tip ?? c.cream, coat.tail - 3.8)];
-  return ZStack(box, fill(p.white, CARS.white), fill(p.black, CARS.black), fill(p.prop, c.prop), fill(p.silver, CARS.silver), fill(p.accent, "#E2574C"), fill(p.mark, "#565D68"), fill(p.blue, "#7CC4E8"), !p.front && tail, fill(p.fur, c.fur), fill(p.cream, c.cream), fill(p.patchWarm, c.warm), fill(p.patchDark, c.dark), line(p.marks, c.dark, 2.4), fill(p.band, "#E2574C"), fill(p.pink, c.pink), fill(p.nose, c.nose), line(p.line, c.edge, 2), fill(p.collar, "#DF3B35"), fill(p.buckle, "#F7B32B"), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"));
+  return ZStack(box, line(p.fx, c.fx, 2.4), fill(p.hull, CLOTH.red[0]), fill(p.white, CARS.white), fill(p.black, CARS.black), fill(p.prop, c.prop), fill(p.silver, CARS.silver), fill(p.accent, "#E2574C"), fill(p.mark, "#565D68"), fill(p.blue, "#7CC4E8"), !p.front && tail, fill(p.fur, c.fur), dress(p.wear, 0, c.edge), line(p.seams, "#7D818E", 1.6), fill(p.top, c.fur), fill(p.cream, c.cream), fill(p.patchWarm, c.warm), fill(p.patchDark, c.dark), line(p.marks, c.dark, 2.4), fill(p.band, "#E2574C"), fill(p.pink, c.pink), fill(p.nose, c.nose), line(p.line, c.edge, 2), fill(p.collar, "#DF3B35"), fill(p.buckle, "#F7B32B"), p.front && tail, line(p.face, c.face, 2), fill(p.rim, "#1E0F08"), fill(p.iris, c.eye), fill(p.pupil, "#1E0F08"), fill(p.light, "#FFFFFF"), line(p.bridge, "#17181D", 2), fill(p.shades, "#17181D"), dress(p.gear, 0, c.edge), line(p.strings, "#3A2A20", 1.4), fill(p.paws, c.fur), line(p.paws, c.edge, 1.8));
 };
 const time = h => String(h).padStart(2, "0") + ".00";
 const rows = (now, n, height, c) => Array.from({ length: n }, (_, k) => { const p = DAY[(now.i + k) % DAY.length], on = !k; return HStack({ height, spacing: 12, maxWidth: "infinity" }, Text(on ? "Şimdi" : time(p.h), { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, monospacedDigit: true, width: 48, frameAlign: "leading", lineLimit: 1 }), Text(on ? now.does : ((now.i + k < DAY.length ? now.weekend : now.weekendNext) && p.off || p).does, { font: 15, weight: on ? "bold" : "regular", color: on ? c.ink : c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" })); });
@@ -227,7 +269,7 @@ widget = {
   // Widgets don't get much memory, so only prepare 2 hours ahead on the home screen and 3 on the lock screen.
   timeline(ctx) { const first = Math.floor(ctx.now / STEP) + 1, length = ["small", "medium", "large", "extraLarge", "extraWide"].includes(ctx.family) ? 24 : 36; return Array.from({ length }, (_, i) => ({ at: (first + i) * STEP, state: {} })); },
   render(ctx) {
-    const f = ctx.family, now = nowIn(ctx.now, settingsOf(ctx).enabled), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = nameOf(ctx), root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
+    const f = ctx.family, now = nowIn(ctx.now, settingsOf(ctx).enabled, catOf(ctx)), coat = coatOf(ctx), c = colorsOf(coat, now.night), name = nameOf(ctx), root = { maxWidth: "infinity", maxHeight: "infinity", padding: 4, spacing: 0, containerBackground: { linear: [c.ground, c.ground] }, tint: c.ink, color: c.ink, design: "rounded", lineGap: 2 };
     const who = Text(name, { font: 15, color: c.soft, lineLimit: 1, maxWidth: "infinity", frameAlign: "leading" }), says = (font, height, lines, minScale = 1) => Text(now.says, { font, ...(minScale < 1 && { minScale }), weight: "bold", lineLimit: lines, height, maxWidth: "infinity", frameAlign: "topLeading" });
     if (f === "small") return VStack({ ...root, align: "leading" }, says(13, 36, 2, 0.8), Spacer({ minLength: 0 }), HStack({ maxWidth: "infinity" }, cat(now, 96, coat, c)));
     const hero = HStack({ spacing: 16, align: "center", maxWidth: "infinity" }, cat(now, 130, coat, c), VStack({ align: "leading", spacing: 4, maxWidth: "infinity" }, who, says(20, 78, 3)));
@@ -238,8 +280,8 @@ widget = {
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
-    circular: ctx => cat(nowIn(ctx.now, settingsOf(ctx).enabled), 50, coatOf(ctx)),
-    rectangular: ctx => { const now = nowIn(ctx.now, settingsOf(ctx).enabled); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, coatOf(ctx)), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
-    inline: ctx => { const name = nameOf(ctx); return Text((name.length > 6 ? catOf(ctx) : name) + " " + nowIn(ctx.now, settingsOf(ctx).enabled).does, { lineLimit: 1 }); },
+    circular: ctx => cat(nowIn(ctx.now, settingsOf(ctx).enabled, catOf(ctx)), 50, coatOf(ctx)),
+    rectangular: ctx => { const now = nowIn(ctx.now, settingsOf(ctx).enabled, catOf(ctx)); return HStack({ spacing: 6, maxWidth: "infinity" }, cat(now, 60, coatOf(ctx)), Text(now.says, { font: 13, weight: "semibold", lineLimit: 3, minScale: 0.8, maxWidth: "infinity", frameAlign: "leading" })); },
+    inline: ctx => { const name = nameOf(ctx); return Text((name.length > 6 ? catOf(ctx) : name) + " " + nowIn(ctx.now, settingsOf(ctx).enabled, catOf(ctx)).does, { lineLimit: 1 }); },
   },
 };

@@ -16,6 +16,8 @@ Max is orange and fluffy, with a nick in one ear. Zurna is skinny and black and 
 
 You can give any of them your own cat's name.
 
+About four times a day Keanu puts on a costume for half an hour and talks like whoever it's dressed as. I won't say who the outfits are, but the name is a hint.
+
 ## A normal day
 
 | Time | What the cat is doing |
@@ -60,7 +62,7 @@ On the lock screen iOS paints everything in the color of your clock, so the cats
 
 If you want it to say your own things, add them to the `OWN` list in `widget.js`. You'll see one about every hour during the day. Keep them under 30 characters or so, the lock screen doesn't fit much more. There's also a `BIRTHDAY` line if you want it to remember yours. The rest of what it says sits right around those two. Translate that and you've got a cat that speaks your language.
 
-The drawings are in the same file, under `posesFor`. To add a cat of your own, start with `BUILDS` for its shape and `COATS` for its colors.
+The drawings are in the same file, under `posesFor`. To add a cat of your own, start with `BUILDS` for its shape and `COATS` for its colors. The costumes and their lines are in `COSTUMES`, and any cat can have them.
 
 It never goes online and doesn't read your location or anything personal.
 
